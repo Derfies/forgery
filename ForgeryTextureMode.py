@@ -43,12 +43,12 @@ class ForgeryTextureMode(ForgeryMode.ForgeryMode):
 	
 	# Shared
 	
-	@traced
+	#@traced
 	def texturesUpdated(self):
 		ForgeryPalette.sharedPalette().update()
 		self.view.texturesUpdated()
 	
-	@traced
+	#@traced
 	def mouseDown(self, modifiers):
 		if self.currentTexture.isBlank:
 			self.openUndoGroup(u"Remove Texture")
@@ -58,21 +58,21 @@ class ForgeryTextureMode(ForgeryMode.ForgeryMode):
 	
 	def mouseDragged(self, modifiers):
 		pos = self.mouse1.convertTo('object')
-		for p in self.data.polygons.itervalues():
+		for p in self.data.polygons.values():
 			if pos in p:
 				if getattr(p, self.which).texture is not self.currentTexture:
 					self.data.setSurfaceTexture(getattr(p, self.which), self.currentTexture)
 				break
 		self.view.refresh()
 	
-	@traced
+	#@traced
 	def mouseUp(self, modifiers):
 		self.closeUndoGroup()
 		self.view.refresh()
 	
 	if usePyObjC:
 		
-		@traced
+		#@traced
 		def awakeFromNib(self):
 			self.paletteDelegate = ForgeryTexturePalette.ForgeryTexturePalette.alloc().initWithMode_(self)
 		

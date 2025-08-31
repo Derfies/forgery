@@ -42,15 +42,15 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 	_sharedInspector = None
 	
 	@property
-	@traced
+	#@traced
 	def app(self):
 		return ForgeryApplication.sharedApplication()
 	@property
-	@traced
+	#@traced
 	def document(self):
 		return self.app.frontDocument
 	@property
-	@traced
+	#@traced
 	def preferences(self):
 		return self.document.preferences if self.document else self.app.preferences
 	
@@ -221,23 +221,23 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 				Class._sharedInspector = Class()
 		return Class._sharedInspector
 	
-	@traced
+	#@traced
 	def setAttribute(self, prefix, suffix, value):
 		return setattr(self, prefix + suffix, value)
 	
-	@traced
+	#@traced
 	def getPath(self, path):
 		current = getattr(self, path[0])
 		for entry in path[1:]:
 			current = current[entry]
 		return current
 	
-	@traced
+	#@traced
 	def refresh(self):
 		self.document.view.refresh()
 	
 	if usePyObjC:
-		@traced
+		#@traced
 		def getFrame(self):
 			frame = self.window().frame()
 			bottom = frame.origin.y
@@ -246,7 +246,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			right = left + frame.size.width
 			return (left, top, right, bottom)
 	else:
-		@traced
+		#@traced
 		def getFrame(self):
 			frame = self.GetScreenRect()
 			left = frame.GetLeft()
@@ -255,7 +255,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			bottom = frame.GetBottom()
 			return (left, top, right, bottom)
 	
-	@traced
+	#@traced
 	def updatePosition(self):
 		if self.isDocked:
 			try:
@@ -268,49 +268,50 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		else:
 			self.moveTo(self.position)
 	
-	@traced
+	#@traced
 	def updateVisibility(self):
 		if self.isVisible and self.app.documents:
 			self.show()
 		else:
 			self.hide()
 	
-	@traced
+	#@traced
 	def toggleText(self):
 		if self.isVisible:
 			return u"Hide Inspector" if usePyObjC else u"Hide &Inspector"
 		else:
 			return u"Show Inspector" if usePyObjC else u"Show &Inspector"
 	
-	@traced
+	#@traced
 	def setTitle(self, title):
 		if usePyObjC:
 			self.window().setTitle_(title)
 		else:
 			self.SetTitle(title)
 	
-	@traced
+	#@traced
 	def show(self):
 		if usePyObjC:
 			self.showWindow_(self)
 		else:
 			self.Show()
 	
-	@traced
+	#@traced
 	def hide(self):
 		if usePyObjC:
 			self.window().close()
 		else:
 			self.Hide()
 	
-	@traced
-	def moveTo(self, (x, y)):
+	#@traced
+	def moveTo(self, p):
+		x, y = p
 		if usePyObjC:
 			self.window().setFrameTopLeftPoint_((x, y))
 		else:
-			self.MoveXY(x, y)
+			self.Move(x, y)
 	
-	@traced
+	#@traced
 	def moved(self):
 		myLeft, myTop, myRight, myBottom = self.getFrame()
 		itsLeft, itsTop, itsRight, itsBottom = self.document.getFrame()
@@ -325,7 +326,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 	def texturesUpdated(self):
 		self.update()
 	
-	@traced
+	#@traced
 	def update(self):
 		if not self.selection:
 			self.setTitle(u"Inspector")
@@ -391,7 +392,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		
 		self.updatePosition()
 	
-	@traced
+	#@traced
 	def updateVertex(self, vertex, vertexUI):
 		if usePyObjC:
 			vertexUI['xField'].setDoubleValue_(vertex.x)
@@ -400,7 +401,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			vertexUI['xField'].ChangeValue(str(vertex.x))
 			vertexUI['yField'].ChangeValue(str(vertex.y))
 	
-	@traced
+	#@traced
 	def updateLine(self, line, lineUI):
 		if usePyObjC:
 			lineUI['vertex0Field'].setStringValue_(unicode(line.vertex0.elementID))
@@ -425,7 +426,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		for index, sideUI in enumerate(lineUI['side']):
 			self.updateSide(line, getattr(line, 'side' + str(index)), index, sideUI)
 	
-	@traced
+	#@traced
 	def updatePolygon(self, polygon, polygonUI):
 		polygon.findSides()
 		if usePyObjC:
@@ -453,7 +454,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.updateSurface(polygon.floor, polygonUI['floor'])
 		self.updateSurface(polygon.ceiling, polygonUI['ceiling'])
 	
-	@traced
+	#@traced
 	def updatePolygonTable(self, polygon, tableUI):
 		table = [(getattr(line, 'vertex' + str(side)), line) for line, side in zip(polygon, polygon.sides)] # we're assuming that findSides() has already been called
 		if not usePyObjC:
@@ -475,7 +476,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 					tableUI.SetCellValue(row, 1, u"")
 			tableUI.EndBatch()
 	
-	@traced
+	#@traced
 	def updateLayer(self, layer, layerUI):
 		layers = [unicode(elementID) for elementID in self.data.layers]
 		layers.sort()
@@ -494,7 +495,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			layerUI['offsetField'].SetLabel(u"%1.2f" % (float(layer.offset) / float(WU), ))
 			layerUI['offsetUnitsField'].SetLabel(u"WU")
 	
-	@traced
+	#@traced
 	def updateSide(self, line, side, index, sideUI):
 		if side:
 			polygon = self.data.polygonForSide(line, index)
@@ -520,7 +521,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			self.updateSurface(None, sideUI['middle'])
 			self.updateSurface(None, sideUI['top'])
 	
-	@traced
+	#@traced
 	def updateSurface(self, surface, surfaceUI):
 		if surface:
 			if usePyObjC:
@@ -628,15 +629,15 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 				# FIXME: Detach Events panel if attached to this actions button
 				# FIXME: Update Events panel
 	
-	@traced
+	#@traced
 	def openUndoGroup(self, name = None):
 		return self.document.openUndoGroup(name)
 	
-	@traced
+	#@traced
 	def closeUndoGroup(self, name = None):
 		return self.document.closeUndoGroup(name)
 	
-	@traced
+	#@traced
 	def findSurfaceForUI(self, sender, uiName):
 		if sender is self.line['side'][0]['bottom'][uiName]:
 			return self.selectedElement.side0.lowerSurface
@@ -657,7 +658,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		else:
 			return None
 	
-	@traced
+	#@traced
 	def idChanged(self, value):
 		selection = self.selectedElement
 		oldID = selection.elementID
@@ -674,17 +675,17 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			self.update()
 		self.refresh()
 	
-	@traced
+	#@traced
 	def lineSolidChanged(self, value):
 		# FIXME: lineSolidChnged
-		print "%s.lineSolidChanged(%r)" % (self, value)
+		print("%s.lineSolidChanged(%r)" % (self, value))
 	
-	@traced
+	#@traced
 	def lineTransparentChanged(self, value):
 		# FIXME: lineTransparentChanged
-		print "%s.lineTransparentChanged(%r)" % (self, value)
+		print("%s.lineTransparentChanged(%r)" % (self, value))
 	
-	@traced
+	#@traced
 	def polygonCeilingHeightChanged(self, value):
 		# FIXME: The undo group should not start and end here
 		polygon = self.selectedElement
@@ -693,7 +694,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.closeUndoGroup()
 		self.update()
 	
-	@traced
+	#@traced
 	def polygonCeilingOffsetChanged(self, value):
 		# FIXME: The undo group should not start and end here
 		polygon = self.selectedElement
@@ -702,7 +703,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.closeUndoGroup()
 		self.update()
 	
-	@traced
+	#@traced
 	def polygonFloorHeightChanged(self, value):
 		# FIXME: The undo group should not start and end here
 		polygon = self.selectedElement
@@ -711,7 +712,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.closeUndoGroup()
 		self.update()
 	
-	@traced
+	#@traced
 	def polygonFloorOffsetChanged(self, value):
 		# FIXME: The undo group should not start and end here
 		polygon = self.selectedElement
@@ -720,7 +721,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.closeUndoGroup()
 		self.update()
 	
-	@traced
+	#@traced
 	def polygonLayerChanged(self, value):
 		polygon = self.selectedElement
 		layer = self.data.layers[value]
@@ -729,12 +730,12 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.closeUndoGroup()
 		self.update()
 	
-	@traced
+	#@traced
 	def surfaceActionPropertiesClicked(self, surface, action):
 		# FIXME: surfaceActionPropertiesClicked
-		print "%s.surfaceActionPropertiesClicked(%s, %r)" % (self, surface, action)
+		print("%s.surfaceActionPropertiesClicked(%s, %r)" % (self, surface, action))
 	
-	@traced
+	#@traced
 	def surfaceActionToggled(self, surface, action, value):
 		if value:
 			self.openUndoGroup(u"Add Action")
@@ -745,7 +746,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.closeUndoGroup()
 		self.update()
 	
-	@traced
+	#@traced
 	def surfaceDXChanged(self, surface, value):
 		# FIXME: The undo group should not start and end here
 		self.openUndoGroup(u"Move Texture")
@@ -754,7 +755,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.update()
 		self.refresh()
 	
-	@traced
+	#@traced
 	def surfaceDYChanged(self, surface, value):
 		# FIXME: The undo group should not start and end here
 		self.openUndoGroup(u"Move Texture")
@@ -763,7 +764,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.update()
 		self.refresh()
 	
-	@traced
+	#@traced
 	def surfaceEffectChanged(self, surface, effect):
 		self.openUndoGroup(u"Change Effect")
 		for key in surface.effects.keys():
@@ -782,12 +783,12 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.closeUndoGroup()
 		self.update()
 	
-	@traced
+	#@traced
 	def surfaceEffectPropertiesClicked(self, surface, effect):
 		# FIXME: surfaceEffectPropertiesClicked
-		print "%s.surfaceEffectPropertiesClicked(%s, %r)" % (self, surface, effect)
+		print("%s.surfaceEffectPropertiesClicked(%s, %r)" % (self, surface, effect))
 	
-	@traced
+	#@traced
 	def surfaceLandscapeChanged(self, surface, value):
 		self.openUndoGroup(u"Toggle Landscape Mode")
 		if value:
@@ -797,12 +798,12 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.closeUndoGroup()
 		self.update()
 	
-	@traced
+	#@traced
 	def surfaceLightChanged(self, surface, value):
 		# FIXME: surfaceLightChanged
-		print "%s.surfaceLightChanged(%s, %r)" % (self, surface, value)
+		print("%s.surfaceLightChanged(%s, %r)" % (self, surface, value))
 	
-	@traced
+	#@traced
 	def vertexXChanged(self, value):
 		vertex = self.selectedElement
 		self.openUndoGroup(u"Move Vertex '%s'" % (vertex.elementID, ))
@@ -810,7 +811,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.closeUndoGroup()
 		self.refresh()
 	
-	@traced
+	#@traced
 	def vertexYChanged(self, value):
 		vertex = self.selectedElement
 		self.openUndoGroup(u"Move Vertex '%s'" % (vertex.elementID, ))
@@ -913,7 +914,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 		polygonCeilingLightField = objc.IBOutlet()
 		polygonCeilingActionsButton = objc.IBOutlet()
 		
-		@traced
+		#@traced
 		def init(self):
 			#self = super(ForgeryInspector, self).initWithWindowNibName_(u'ForgeryInspector')
 			self = super(ForgeryInspector, self).init()
@@ -922,56 +923,56 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 					ForgeryInspector._sharedInspector = self
 			return self
 		
-		@traced
+		#@traced
 		def awakeFromNib(self):
 			self.window().setBecomesKeyOnlyIfNeeded_(True)
 		
-		@traced
+		#@traced
 		def windowDidMove_(self, notification):
 			self.moved()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def idChanged_(self, sender):
 			self.idChanged(sender.stringValue())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def lineSolidChanged_(self, sender):
 			self.lineSolidChanged(sender.intValue())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def lineTransparentChanged_(self, sender):
 			self.lineTransparentChanged(sender.intValue())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def polygonCeilingHeightChanged_(self, sender):
 			self.polygonCeilingHeightChanged(sender.doubleValue())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def polygonCeilingOffsetChanged_(self, sender):
 			self.polygonCeilingOffsetChanged(sender.doubleValue())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def polygonFloorHeightChanged_(self, sender):
 			self.polygonFloorHeightChanged(sender.doubleValue())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def polygonFloorOffsetChanged_(self, sender):
 			self.polygonFloorOffsetChanged(sender.doubleValue())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def polygonLayerChanged_(self, sender):
 			self.polygonLayerChanged(sender.titleOfSelectedItem())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def surfaceActionPropertiesClicked_(self, sender):
 			if sender.tag() == ID.ACTION_SWITCH:
 				surface = self.findSurfaceForUI(sender, 'switchPropertiesButton')
@@ -985,7 +986,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			self.surfaceActionPropertiesClicked(surface, action)
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def surfaceActionToggled_(self, sender):
 			if sender.tag() == ID.ACTION_SWITCH:
 				surface = self.findSurfaceForUI(sender, 'switchCheckbox')
@@ -1002,19 +1003,19 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			self.surfaceActionToggled(surface, action, sender.state())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def surfaceDXChanged_(self, sender):
 			surface = self.findSurfaceForUI(sender, 'dxSlider')
 			self.surfaceDXChanged(surface, sender.doubleValue())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def surfaceDYChanged_(self, sender):
 			surface = self.findSurfaceForUI(sender, 'dySlider')
 			self.surfaceDYChanged(surface, sender.doubleValue())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def surfaceEffectChanged_(self, sender):
 			surface = self.findSurfaceForUI(sender, 'effectMenu')
 			if sender.selectedItem().tag() == ID.EFFECT_PULSATE:
@@ -1030,7 +1031,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			self.surfaceEffectChanged(surface, effect)
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def surfaceEffectPropertiesClicked_(self, sender):
 			surface = self.findSurfaceForUI(sender, 'effectPropertiesButton')
 			# FIXME
@@ -1038,24 +1039,24 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			self.surfaceEffectPropertiesClicked(surface, effect)
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def surfaceLandscapeChanged_(self, sender):
 			surface = self.findSurfaceForUI(sender, 'landscapeCheckbox')
 			self.surfaceLandscapeChanged(surface, sender.state())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def surfaceLightChanged_(self, sender):
 			surface = self.findSurfaceForUI(sender, 'lightField')
 			self.surfaceLightChanged(surface, sender.stringValue())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def vertexXChanged_(self, sender):
 			self.vertexXChanged(sender.doubleValue())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def vertexYChanged_(self, sender):
 			self.vertexYChanged(sender.doubleValue())
 		
@@ -1166,7 +1167,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			self.Bind(wx.EVT_CLOSE, errorWrap(self.OnClose))
 			self.Bind(wx.EVT_MOVE, errorWrap(self.OnMoved))
 			self.BuildUI()
-			self.SetCursor(wx.StockCursor(wx.CURSOR_ARROW))
+			self.SetCursor(wx.Cursor(wx.CURSOR_ARROW))
 		
 		def BuildUI(self):
 			self.idField = createTextCtrl(self, self.OnIDChanged)
@@ -1282,24 +1283,24 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			lineUI = self.line
 			lineUI['vertex0Field'].Disable()
 			lineUI['vertex1Field'].Disable()
-			sizer = buildSizers(
-				wx.VERTICAL,
-				buildNonuniformGrid(
-					2,
-					createRightAlignedStaticText(result, u"First Vertex:"),
-					lineUI['vertex0Field'],
-					createRightAlignedStaticText(result, u"Second Vertex:"),
-					lineUI['vertex1Field'],
-					None,
-					lineUI['solidCheckbox'],
-					None,
-					lineUI['transparentCheckbox'],
-				),
-				notebook,
-			)
-			result.SetSizer(sizer)
-			sizer.Layout()
-			sizer.Fit(result)
+			# sizer = buildSizers(
+			# 	wx.VERTICAL,
+			# 	buildNonuniformGrid(
+			# 		2,
+			# 		createRightAlignedStaticText(result, u"First Vertex:"),
+			# 		lineUI['vertex0Field'],
+			# 		createRightAlignedStaticText(result, u"Second Vertex:"),
+			# 		lineUI['vertex1Field'],
+			# 		None,
+			# 		lineUI['solidCheckbox'],
+			# 		None,
+			# 		lineUI['transparentCheckbox'],
+			# 	),
+			# 	notebook,
+			# )
+			# result.SetSizer(sizer)
+			# sizer.Layout()
+			# sizer.Fit(result)
 			return result
 		
 		def BuildPolygonUI(self):
@@ -1497,61 +1498,61 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			))
 			surfaceUI = self.getPath(path)
 			sizers = [
-				20,
-				[
-					20,
-					buildNonuniformGrid(
-						3,
-						
-						surfaceUI['dySlider'],
-						surfaceUI['textureWell'],
-						None,
-						
-						None,
-						surfaceUI['dxSlider'],
-						None,
-						
-						None,
-						surfaceUI['landscapeCheckbox'],
-						None,
-						
-						createRightAlignedStaticText(result, u"Effect:"),
-						surfaceUI['effectMenu'],
-						surfaceUI['effectPropertiesButton'],
-						
-						createRightAlignedStaticText(result, u"Light:"),
-						surfaceUI['lightField'],
-						None,
-					),
-					buildNonuniformGrid(
-						5,
-						
-						surfaceUI['switchCheckbox'],
-						surfaceUI['switchPropertiesButton'],
-						None,
-						surfaceUI['patternBufferCheckbox'],
-						None,
-						
-						surfaceUI['terminalCheckbox'],
-						surfaceUI['terminalPropertiesButton'],
-						None,
-						surfaceUI['rechargerCheckbox'],
-						surfaceUI['rechargerPropertiesButton'],
-					),
-					20,
-				],
-				20,
+				# 20,
+				# [
+				# 	20,
+				# 	buildNonuniformGrid(
+				# 		3,
+				#
+				# 		surfaceUI['dySlider'],
+				# 		surfaceUI['textureWell'],
+				# 		None,
+				#
+				# 		None,
+				# 		surfaceUI['dxSlider'],
+				# 		None,
+				#
+				# 		None,
+				# 		surfaceUI['landscapeCheckbox'],
+				# 		None,
+				#
+				# 		createRightAlignedStaticText(result, u"Effect:"),
+				# 		surfaceUI['effectMenu'],
+				# 		surfaceUI['effectPropertiesButton'],
+				#
+				# 		createRightAlignedStaticText(result, u"Light:"),
+				# 		surfaceUI['lightField'],
+				# 		None,
+				# 	),
+				# 	buildNonuniformGrid(
+				# 		5,
+				#
+				# 		surfaceUI['switchCheckbox'],
+				# 		surfaceUI['switchPropertiesButton'],
+				# 		None,
+				# 		surfaceUI['patternBufferCheckbox'],
+				# 		None,
+				#
+				# 		surfaceUI['terminalCheckbox'],
+				# 		surfaceUI['terminalPropertiesButton'],
+				# 		None,
+				# 		surfaceUI['rechargerCheckbox'],
+				# 		surfaceUI['rechargerPropertiesButton'],
+				# 	),
+				# 	20,
+				# ],
+				# 20,
 			]
-			if path[0] == 'polygon':
-				sizers[1].insert(1, (
-					createRightAlignedStaticText(result, u"Height:"),
-					8,
-					surfaceUI['heightField'],
-					None,
-					createRightAlignedStaticText(result, u"Offset:"),
-					8,
-					surfaceUI['offsetField'],
-				))
+			# if path[0] == 'polygon':
+			# 	sizers[1].insert(1, (
+			# 		createRightAlignedStaticText(result, u"Height:"),
+			# 		8,
+			# 		surfaceUI['heightField'],
+			# 		None,
+			# 		createRightAlignedStaticText(result, u"Offset:"),
+			# 		8,
+			# 		surfaceUI['offsetField'],
+			# 	))
 			sizer = buildSizers(
 				wx.HORIZONTAL,
 				*sizers
@@ -1586,7 +1587,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			self.polygonLayerChanged(event.GetEventObject().GetStringSelection())
 		
 		def OnSurfaceActionPropertiesClicked(self, event):
-			print "%s.OnSurfaceActionPropertiesClicked(%s)" % (self, event)
+			print("%s.OnSurfaceActionPropertiesClicked(%s)" % (self, event))
 			#if sender.tag() == ID.ACTION_SWITCH:
 			#	surface = self.findSurfaceForUI(sender, 'switchPropertiesButton')
 			#	action = 'switch'
@@ -1599,7 +1600,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			#self.surfaceActionPropertiesClicked(surface, action)
 		
 		def OnSurfaceActionToggled(self, event):
-			print "%s.OnSurfaceActionToggled(%s)" % (self, event)
+			print("%s.OnSurfaceActionToggled(%s)" % (self, event))
 			#if sender.tag() == ID.ACTION_SWITCH:
 			#	surface = self.findSurfaceForUI(sender, 'switchCheckbox')
 			#	action = 'switch'
@@ -1623,7 +1624,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			self.surfaceDYChanged(surface, event.GetEventObject().GetValue())
 		
 		def OnSurfaceEffectChanged(self, event):
-			print "%s.OnSurfaceEffectChanged(%s)" % (self, event)
+			print("%s.OnSurfaceEffectChanged(%s)" % (self, event))
 			surface = self.findSurfaceForUI(event.GetEventObject(), 'effectMenu')
 			#if sender.selectedItem().tag() == ID.EFFECT_PULSATE:
 			#	effect = 'pulsate'
@@ -1638,7 +1639,7 @@ class ForgeryInspector(NSWindowController if usePyObjC else wx.MiniFrame):
 			#self.surfaceEffectChanged(surface, effect)
 		
 		def OnSurfaceEffectPropertiesClicked(self, event):
-			print "%s.OnSurfaceEffectPropertiesClicked(%s)" % (self, event)
+			print("%s.OnSurfaceEffectPropertiesClicked(%s)" % (self, event))
 			surface = self.findSurfaceForUI(event.GetEventObject(), 'effectPropertiesButton')
 			# FIXME
 			effect = None
@@ -1758,7 +1759,7 @@ if not usePyObjC:
 		)
 		if ticks:
 			tickFreq = (maxValue - minValue + 1) / (ticks - 1)
-			result.SetTickFreq(int(tickFreq), 1)
+			result.SetTickFreq(int(tickFreq))
 		if func:
 			result.Bind(wx.EVT_SCROLL, errorWrap(func))
 		return result
@@ -1814,7 +1815,7 @@ if not usePyObjC:
 			result.Bind(wx.EVT_SPINCTRL, errorWrap(func))
 		return result
 	
-	class TablessNotebook(wx.PySizer):
+	class TablessNotebook(wx.Sizer):
 		pages = None
 		currentPage = None
 		
@@ -1824,7 +1825,7 @@ if not usePyObjC:
 		
 		def CalcMin(self):
 			w, h = 0, 0
-			for page in self.itervalues():
+			for page in self.values():
 				pageSize = page.GetMinSize()
 				if pageSize == wx.DefaultSize:
 					pageSize = page.GetSize()
@@ -1837,7 +1838,7 @@ if not usePyObjC:
 		def RecalcSizes(self):
 			size = self.GetSize()
 			position = self.GetPosition()
-			for page in self.itervalues():
+			for page in self.values():
 				page.SetSize(size)
 				page.SetPosition(position)
 		
@@ -1845,7 +1846,7 @@ if not usePyObjC:
 			return self.currentPage
 		
 		def SetActivePage(self, key):
-			for page in self.itervalues():
+			for page in self.values():
 				page.Hide()
 			self.Clear()
 			self[key].Show()
@@ -1860,7 +1861,7 @@ if not usePyObjC:
 				if value:
 					self.pages.__setitem__(key, value)
 			if len(self) == 1 or self.ActivePage() not in self:
-				self.SetActivePage(self.keys()[0])
+				self.SetActivePage(list(self.keys())[0])
 			elif not self:
 				self.SetActivePage(None)
 		
@@ -1890,13 +1891,13 @@ if not usePyObjC:
 			return self.pages.keys()
 		
 		def itervalues(self):
-			return self.pages.itervalues()
+			return self.pages.values()
 		
 		def values(self):
 			return self.pages.values()
 		
 		def iteritems(self):
-			return self.pages.iteritems()
+			return self.pages.items()
 		
 		def items(self):
 			return self.pages.items()

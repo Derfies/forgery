@@ -34,7 +34,8 @@ if usePyObjC:
 	
 	from AppKit import *
 	
-	def getCursorFromFile(filename, (x, y)):
+	def getCursorFromFile(filename, p):
+		(x, y) = p
 		return NSCursor.alloc().initWithImage_hotSpot_(
 			NSImage.imageNamed_(filename),
 			(x, y),
@@ -45,11 +46,12 @@ else:
 	import wx
 	import os
 
-	def getCursorFromFile(filename, (x, y)):
+	def getCursorFromFile(filename, p):
+		(x, y) = p
 		image = wx.Image(os.path.join(resourcesDir, filename))
-		image.SetOptionInt(wx.IMAGE_OPTION_CUR_HOTSPOT_X, x)
-		image.SetOptionInt(wx.IMAGE_OPTION_CUR_HOTSPOT_Y, y)
-		return wx.CursorFromImage(image)
+		image.SetOption(wx.IMAGE_OPTION_CUR_HOTSPOT_X, x)
+		image.SetOption(wx.IMAGE_OPTION_CUR_HOTSPOT_Y, y)
+		return wx.Cursor(image)
 
 arrow = None
 bucket = None
@@ -71,9 +73,9 @@ def initCursors():
 		
 	else:
 		
-		arrow = wx.StockCursor(wx.CURSOR_ARROW)
+		arrow = wx.Cursor(wx.CURSOR_ARROW)
 		closedHand = getCursorFromFile('ClosedHandCursor.png', (8, 6))
-		cross = wx.StockCursor(wx.CURSOR_CROSS)
+		cross = wx.Cursor(wx.CURSOR_CROSS)
 		openHand = getCursorFromFile('OpenHandCursor.png', (8, 6))
 	
 	bucket = getCursorFromFile('BucketCursor.png', (13, 15))

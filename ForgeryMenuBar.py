@@ -451,10 +451,10 @@ if not usePyObjC:
 					itemID = wx.NewId()
 				if not helpText:
 					helpText = ""
-				result.AppendMenu(itemID, name, CreateMenu(document, menu), helpText)
+				result.Append(itemID, name, CreateMenu(document, menu), helpText)
 			elif kind == 'menu':
 				name, menu = item
 				result.Append(CreateMenu(document, menu), name)
 			else:
-				raise KeyError, kind
+				raise KeyError(kind)
 		return result

@@ -51,19 +51,19 @@ class ForgeryLineTool(ForgeryTool.ForgeryTool):
 		self.line = None
 		self.modifiers = (False, False, False) # command, option, shift
 	
-	@traced
+	#@traced
 	def activate(self):
 		super(ForgeryLineTool, self).activate()
 		self.addDrawHook(self.drawLine)
 		self.refresh()
 	
-	@traced
+	#@traced
 	def deactivate(self):
 		self.removeDrawHook(self.drawLine)
 		super(ForgeryLineTool, self).deactivate()
 		self.refresh()
 	
-	@traced
+	#@traced
 	def mouseDown(self, modifiers):
 		self.modifiers = modifiers
 		pos = self.mouse1.convertTo('object')
@@ -120,7 +120,7 @@ class ForgeryLineTool(ForgeryTool.ForgeryTool):
 		)
 		self.refresh()
 	
-	@traced
+	#@traced
 	def mouseUp(self, modifiers):
 		if self.line:
 			self.openUndoGroup(u"Draw Line '%s'" % (self.line.elementID, ))
@@ -144,7 +144,7 @@ class ForgeryLineTool(ForgeryTool.ForgeryTool):
 		self.vertex0IsNew = True
 		self.refresh()
 	
-	@traced
+	#@traced
 	def drawLine(self):
 		if self.line:
 			glColor3f(0.0, 0.0, 0.0)

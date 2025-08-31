@@ -39,17 +39,17 @@ class ForgeryDrawMode(ForgeryMode.ForgeryMode):
 	
 	# Shared
 	
-	@traced
+	#@traced
 	def activate(self):
 		super(ForgeryDrawMode, self).activate()
 		self.currentTool.activate()
 	
-	@traced
+	#@traced
 	def deactivate(self):
 		self.currentTool.deactivate()
 		super(ForgeryDrawMode, self).deactivate()
 	
-	@traced
+	#@traced
 	def changeTool(self, toolID):
 		if toolID != self.tool:
 			self.currentTool.deactivate()
@@ -57,84 +57,84 @@ class ForgeryDrawMode(ForgeryMode.ForgeryMode):
 			self.currentTool.activate()
 			ForgeryPalette.sharedPalette().updateSelection()
 	
-	@traced
+	#@traced
 	def validateUI(self, itemID):
 		result = self.currentTool.validateUI(itemID)
 		if result is None:
 			result = super(ForgeryDrawMode, self).validateUI(itemID)
 		return result
 	
-	@traced
+	#@traced
 	def getStatusText(self):
 		return self.currentTool.getStatusText()
 	
-	@traced
+	#@traced
 	def cutSelection(self):
 		return self.currentTool.cutSelection()
 	
-	@traced
+	#@traced
 	def copySelection(self):
 		return self.currentTool.copySelection()
 	
-	@traced
+	#@traced
 	def paste(self):
 		return self.currentTool.paste()
 	
-	@traced
+	#@traced
 	def deleteSelection(self):
 		return self.currentTool.deleteSelection()
 	
-	@traced
+	#@traced
 	def duplicateSelection(self):
 		return self.currentTool.duplicateSelection()
 	
-	@traced
+	#@traced
 	def selectAll(self):
 		return self.currentTool.selectAll()
 	
-	@traced
+	#@traced
 	def selectNone(self):
 		return self.currentTool.selectNone()
 	
-	@traced
+	#@traced
 	def mouseUp(self, modifiers):
 		return self.currentTool.mouseUp(modifiers)
 	
-	@traced
+	#@traced
 	def mouseDown(self, modifiers):
 		return self.currentTool.mouseDown(modifiers)
 	
-	@traced
+	#@traced
 	def mouseDragged(self, modifiers):
 		return self.currentTool.mouseDragged(modifiers)
 	
-	@traced
+	#@traced
 	def optionDown(self):
 		self.currentTool.optionDown()
 	
-	@traced
+	#@traced
 	def optionUp(self):
 		self.currentTool.optionUp()
 	
-	@traced
+	#@traced
 	def commandDown(self):
 		self.currentTool.commandDown()
 	
-	@traced
+	#@traced
 	def commandUp(self):
 		self.currentTool.commandUp()
 	
-	@traced
+	#@traced
 	def shiftDown(self):
 		self.currentTool.shiftDown()
 	
-	@traced
+	#@traced
 	def shiftUp(self):
 		self.currentTool.shiftUp()
 	
 	if usePyObjC:
 		
-		@traced
+		#@traced
 		def awakeFromNib(self):
 			self.paletteDelegate = ForgeryToolPalette.ForgeryToolPalette.alloc().initWithMode_(self)
 		

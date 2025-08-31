@@ -70,7 +70,7 @@ else:
 	if hasWX:
 		usePyObjC = False
 	else:
-		raise ImportError, u"Forgery requires wxPython or PyObjC, or both"
+		raise ImportError(u"Forgery requires wxPython or PyObjC, or both")
 
 import math, os, sys, traceback
 
@@ -111,9 +111,11 @@ def roundToNearest(x, y):
 	return math.floor(float(x) / float(y) + 0.5) * y
 
 if True: # Both algorithms work;  I don't know which is faster.
-	def angleBetween((x0, y0), (x1, y1)):
+	def angleBetween(p0, p1):
 		"""Returns the directed angle between two vectors, in radians.
 The result is between -pi and pi."""
+		x0, y0 = p0
+		x1, y1 = p1
 		alpha = math.atan2(y0, x0)
 		beta = math.atan2(y1, x1)
 		if beta - alpha > math.pi:
@@ -122,9 +124,11 @@ The result is between -pi and pi."""
 			beta += 2 * math.pi
 		return beta - alpha
 else:
-	def angleBetween((x0, y0), (x1, y1)):
+	def angleBetween(p01, p1):
 		"""Returns the directed angle between two vectors, in radians.
 The result is between -pi and pi."""
+		x0, y0 = p0
+		x1, y1 = p1
 		theta = math.acos((x0 * x1 + y0 * y1) / math.sqrt((x0 * x0 + y0 * y0) * (x1 * x1 + y1 * y1)))
 		if x1 * y0 > y1 * x0:
 			return -theta
@@ -173,7 +177,7 @@ if not usePyObjC:
 		#	if (index + 1) % columns:
 		#		addStaticSpacer(result, 8)
 		#	else:
-		#		for i in xrange(realColumns):
+		#		for i in range(realColumns):
 		#			addStaticSpacer(result, 8)
 		#if isinstance(items[-1], (int, long)):
 		#	addStaticSpacer(result, items[-1])
@@ -186,7 +190,7 @@ if not usePyObjC:
 			hgap = 8, vgap = 8,
 		)
 		for item in items:
-			if isinstance(item, (int, long)):
+			if isinstance(item, int):
 				addStaticSpacer(result, item)
 			elif isinstance(item, wx.Object):
 				result.Add(item)
@@ -199,7 +203,7 @@ if not usePyObjC:
 		for item in items:
 			if item is None:
 				addStretchSpacer(result)
-			elif isinstance(item, (int, long)):
+			elif isinstance(item, int):
 				addStaticSpacer(result, item)
 			elif isinstance(item, wx.Object):
 				result.Add(item)

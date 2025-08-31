@@ -51,16 +51,16 @@ class ForgeryDrawView(ForgeryViewDelegate.ForgeryViewDelegate):
 		for hook in self.drawHooks:
 			hook()
 	
-	@traced
+	#@traced
 	def addDrawHook(self, hook):
 		self.drawHooks.append(hook)
 	
-	@traced
+	#@traced
 	def removeDrawHook(self, hook):
 		try:
 			del self.drawHooks[self.drawHooks.index(hook)]
 		except ValueError:
-			print u"Can't find draw hook %r" % (hook, )
+			print(u"Can't find draw hook %r" % (hook, ))
 	
 	def loadTexture(self):
 		if not self.concaveTexture:
@@ -119,7 +119,7 @@ class ForgeryDrawView(ForgeryViewDelegate.ForgeryViewDelegate):
 	
 	if usePyObjC:
 		
-		@traced
+		#@traced
 		def init(self):
 			self = super(ForgeryDrawView, self).init()
 			if self:

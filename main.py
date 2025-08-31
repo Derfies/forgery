@@ -19,6 +19,11 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
 
+# HAX
+import builtins
+import sys
+sys.modules['__builtin__'] = builtins
+
 import __builtin__
 
 # This overrides PyObjC detection in ForgeryCommon, so that the
@@ -43,7 +48,7 @@ if usePyObjC:
 import ForgeryApplication, ForgeryCursor
 
 def main():
-	#app = ForgeryApplication.sharedApplication() # create the instance
+	app = ForgeryApplication.sharedApplication() # create the instance
 	ForgeryCursor.initCursors() # initialize the cursors
 	# (wx) the application must exist before it can create the cursors
 	if usePyObjC:

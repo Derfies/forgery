@@ -40,9 +40,9 @@ if usePyObjC:
 	def display(name, value):
 		return
 		if isinstance(value, ForgeryPoint.ForgeryPoint):
-			print "%15s %6s(%7s, %7s)" % (name, value.coordinates, '%.1f' % value.x, '%.1f' % value.y)
+			print("%15s %6s(%7s, %7s)" % (name, value.coordinates, '%.1f' % value.x, '%.1f' % value.y))
 		else:
-			print "%15s %s" % (name, value)
+			print("%15s %s" % (name, value))
 	
 else:
 	
@@ -131,12 +131,12 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 		else:
 			self.Refresh()
 	
-	@traced
+	#@traced
 	def texturesUpdated(self):
 		if self.delegate:
 			self.delegate.texturesUpdated()
 	
-	@traced
+	#@traced
 	def doInit(self):
 		if not self.center:
 			self.center = ForgeryPoint.ForgeryPoint('object', self, 0.0, 0.0)
@@ -279,7 +279,7 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 			)
 			self.refresh()
 	
-	@traced
+	#@traced
 	def zoom(self, factor):
 		self.zoomFactor /= factor
 		#if usePyObjC:
@@ -287,7 +287,8 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 		self.adjustScrollbars()
 		self.refresh()
 	
-	def pan(self, (dx, dy)):
+	def pan(self, d):
+		(dx, dy) = d
 		self.center -= ForgeryPoint.ForgeryPoint('object', self, dx, dy)
 		#if usePyObjC:
 		#	self.setBoundsOrigin_((-dx, -dy))
@@ -314,7 +315,7 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 		else:
 			self.SwapBuffers()
 	
-	@traced
+	#@traced
 	def setCursor(self, cursor):
 		if usePyObjC:
 			self.cursor = cursor
@@ -324,18 +325,18 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 	
 	# PyObjC
 	
-	@traced
+	#@traced
 	def awakeFromNib(self):
 		self.doInit()
 	
-	@traced
+	#@traced
 	def acceptFirstResponder(self):
 		return True
 	
 	def drawRect_(self, aRect):
 		self.draw()
 	
-	@traced
+	#@traced
 	def mouseEvent_method_(self, event, method):
 		pos1 = ForgeryPoint.ForgeryPoint('window', self, event.locationInWindow())
 		delta = ForgeryPoint.ForgeryPoint('window', self, event.deltaX(), -event.deltaY()) # not sure why deltaY needs negation
@@ -350,11 +351,11 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 			bool(modifiers & NSShiftKeyMask),
 		))
 	
-	@traced
+	#@traced
 	def mouseDown_(self, event):
 		self.mouseEvent_method_(event, self.currentMode.mouseDown)
 	
-	@traced
+	#@traced
 	def mouseUp_(self, event):
 		self.mouseEvent_method_(event, self.currentMode.mouseUp)
 		pos = ForgeryPoint.ForgeryPoint('window', self, event.locationInWindow())
@@ -363,12 +364,12 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 		#print pos.changeTo('view')
 		#print pos.changeTo('object')
 	
-	@traced
+	#@traced
 	def mouseDragged_(self, event):
 		self.mouseEvent_method_(event, self.currentMode.mouseDragged)
 		#self.autoscroll_(event)
 	
-	@traced
+	#@traced
 	def resetCursorRects(self):
 		if self.cursor:
 			self.addCursorRect_cursor_(self.visibleRect(), self.cursor)
@@ -398,8 +399,10 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 			self.Bind(wx.EVT_SCROLLWIN_PAGEDOWN, errorWrap(self.OnScrolledPageDown))
 			self.Bind(wx.EVT_SCROLLWIN_THUMBTRACK, errorWrap(self.OnScrolledThumbTrack))
 			self.Bind(wx.EVT_SIZE, errorWrap(self.OnSized))
-			self.SetCursor(wx.StockCursor(wx.CURSOR_ARROW))
+			self.SetCursor(wx.Cursor(wx.CURSOR_ARROW))
 			self.doInit()
+
+			self.context = wx.glcanvas.GLContext(self)
 	
 	def OnEraseBackground(self, event):
 		pass # Do nothing, to avoid flashing in Windows.
@@ -407,7 +410,8 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 	def OnRepaint(self, event):
 		# put a DC on the stack, to be cleaned up when OnRepaint returns
 		dc = wx.PaintDC(self)
-		self.SetCurrent()
+		#self.SetCurrent()
+		self.SetCurrent(self.context)
 		self.draw()
 	
 	def OnMouseDown(self, event):
@@ -459,20 +463,22 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 		))
 	
 	def OnMouseWheeled(self, event):
-		try:
-			axis = event.GetWheelAxis() # available in CVS on or around 2007-02-04
-		except AttributeError:
-			axis = wx.VERTICAL
+		#try:
+		#
+		#except AttributeError:
+		#	axis = wx.VERTICAL
+		axis = event.GetWheelAxis()  # available in CVS on or around 2007-02-04
+		#print('axis:', axis)
 		linesPerAction = event.GetLinesPerAction()
 		wheelRotation = event.GetWheelRotation()
 		wheelDelta = event.GetWheelDelta()
 		delta = WU * linesPerAction * float(wheelRotation) / float(wheelDelta)
-		if axis == wx.HORIZONTAL:
+		if axis == wx.MOUSE_WHEEL_HORIZONTAL:
 			self.center.x += delta
-		elif axis == wx.VERTICAL:
+		elif axis == wx.MOUSE_WHEEL_VERTICAL:
 			self.center.y += delta
-		else: # axis is diagonal?
-			raise ValueError, "%r is not %r or %r" % (axis, wx.HORIZONTAL, wx.VERTICAL)
+		#else: # axis is diagonal?
+		#	raise ValueError("%r is not %r or %r" % (axis, wx.HORIZONTAL, wx.VERTICAL))
 		self.adjustScrollbars()
 	
 	def OnKeyDown(self, event):
@@ -523,7 +529,7 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 		orientation = event.GetOrientation()
 		zoomFactor = self.zoomFactor
 		if orientation == wx.HORIZONTAL:
-			coords = [v.x for v in self.data.vertices.itervalues()]
+			coords = [v.x for v in self.data.vertices.values()]
 			sizeInPixels = self.sizeInPixels.x
 			center = self.center.x
 			# include the edges of the currently displayed
@@ -532,7 +538,7 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 			coords.append(center + zoomFactor * sizeInPixels / 2)
 			self.center.x = min(coords) - zoomFactor * sizeInPixels / 2
 		elif orientation == wx.VERTICAL:
-			coords = [v.y for v in self.data.vertices.itervalues()]
+			coords = [v.y for v in self.data.vertices.values()]
 			sizeInPixels = self.sizeInPixels.y
 			center = self.center.y
 			coords.append(center - zoomFactor * sizeInPixels / 2)
@@ -547,7 +553,7 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 		orientation = event.GetOrientation()
 		zoomFactor = self.zoomFactor
 		if orientation == wx.HORIZONTAL:
-			coords = [v.x for v in self.data.vertices.itervalues()]
+			coords = [v.x for v in self.data.vertices.values()]
 			sizeInPixels = self.sizeInPixels.x
 			center = self.center.x
 			# include the edges of the currently displayed
@@ -556,7 +562,7 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 			coords.append(center + zoomFactor * sizeInPixels / 2)
 			self.center.x = max(coords) + zoomFactor * sizeInPixels / 2
 		elif orientation == wx.VERTICAL:
-			coords = [v.y for v in self.data.vertices.itervalues()]
+			coords = [v.y for v in self.data.vertices.values()]
 			sizeInPixels = self.sizeInPixels.y
 			center = self.center.y
 			# include the edges of the currently displayed
@@ -618,7 +624,7 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 		currPosition = event.GetPosition()
 		zoomFactor = self.zoomFactor
 		if orientation == wx.HORIZONTAL:
-			coords = [v.x for v in self.data.vertices.itervalues()]
+			coords = [v.x for v in self.data.vertices.values()]
 			sizeInPixels = self.sizeInPixels.x
 			center = self.center.x
 			# include the edges of the currently displayed
@@ -628,7 +634,7 @@ class ForgeryView(NSOpenGLView if usePyObjC else wx.glcanvas.GLCanvas):
 			prevPosition = center - min(coords)
 			self.center.x += currPosition * zoomFactor - prevPosition
 		elif orientation == wx.VERTICAL:
-			coords = [v.y for v in self.data.vertices.itervalues()]
+			coords = [v.y for v in self.data.vertices.values()]
 			sizeInPixels = self.sizeInPixels.y
 			center = self.center.y
 			# include the edges of the currently displayed

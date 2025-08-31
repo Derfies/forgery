@@ -71,14 +71,14 @@ class ForgeryDocumentPreferences(NSObject if usePyObjC else object):
 		else:
 			return True
 	
-	@traced
+	#@traced
 	def update(self, other):
 		if hasattr(other, 'isDefault'):
 			for key in self.attributes:
 				if not other.isDefault(key):
 					setattr(self, key, getattr(other, key))
 		else:
-			for key, value in other.iteritems():
+			for key, value in other.items():
 				setattr(self, key, value)
 
 for key in ForgeryDocumentPreferences.attributes:
@@ -114,7 +114,7 @@ class ForgeryPreferences(ForgeryDocumentPreferences):
 	#windowSize = (272, 272)
 	zoomFactor = 16.0
 	
-	@traced
+	#@traced
 	def createDocument(self, data):
 		result = ForgeryDocumentPreferences.alloc().init() if usePyObjC else ForgeryDocumentPreferences()
 		result.update(self)
@@ -131,7 +131,7 @@ class ForgeryPreferences(ForgeryDocumentPreferences):
 		return Class._sharedPreferences
 	
 	if usePyObjC:
-		@traced
+		#@traced
 		def init(self):
 			self = super(ForgeryPreferences, self).init()
 			if self and not ForgeryPreferences._sharedPreferences:

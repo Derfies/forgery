@@ -36,7 +36,7 @@ class ForgeryZoomTool(ForgeryTool.ForgeryTool):
 	
 	zoomRatio = 2
 	
-	@traced
+	#@traced
 	def mouseDown(self, modifiers):
 		self.view.pan(self.mouse1.convertTo('object') - self.center)
 		if modifiers == (False, True, False): # option key is down
@@ -47,15 +47,15 @@ class ForgeryZoomTool(ForgeryTool.ForgeryTool):
 	def mouseDragged(self, modifiers):
 		pass
 	
-	@traced
+	#@traced
 	def mouseUp(self, modifiers):
 		pass
 	
-	@traced
+	#@traced
 	def optionDown(self):
 		self.setCursor(self.altCursor)
 	
-	@traced
+	#@traced
 	def optionUp(self):
 		self.setCursor(self.cursor)
 

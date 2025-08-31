@@ -36,14 +36,14 @@ class ForgeryProgressWindow(NSWindowController if usePyObjC else wx.Frame):
 	progressLabel = objc.IBOutlet('progressLabel') if usePyObjC else None
 	cancelAction = objc.ivar('cancelAction') if usePyObjC else None
 	
-	@traced
+	#@traced
 	def setup(self, title, label = u"", cancelAction = None):
 		if usePyObjC:
 			self.setupWithTitle_label_cancelAction_(title, label, cancelAction)
 		else:
 			pass # FIXME: wx
 	
-	@traced
+	#@traced
 	def setCancelAction(self, cancelAction):
 		self.cancelAction = cancelAction
 		if usePyObjC:
@@ -51,7 +51,7 @@ class ForgeryProgressWindow(NSWindowController if usePyObjC else wx.Frame):
 		else:
 			pass # FIXME: wx
 	
-	@traced
+	#@traced
 	def setProgressMaximum(self, maximum):
 		if usePyObjC:
 			self.progressBar.setIndeterminate_(False)
@@ -65,14 +65,14 @@ class ForgeryProgressWindow(NSWindowController if usePyObjC else wx.Frame):
 		else:
 			pass # FIXME: wx
 	
-	@traced
+	#@traced
 	def updateProgress(self, progress, currentItem, progressText):
 		if usePyObjC:
 			self.performSelectorOnMainThread_withObject_waitUntilDone_('doUpdateProgress:', (progressText, currentItem, progress), True)
 		else:
 			pass # FIXME: wx
 	
-	@traced
+	#@traced
 	def cleanUp(self):
 		if usePyObjC:
 			self.window().performSelectorOnMainThread_withObject_waitUntilDone_('orderOut:', self, True)
@@ -80,12 +80,12 @@ class ForgeryProgressWindow(NSWindowController if usePyObjC else wx.Frame):
 			pass # FIXME: wx
 	
 	if usePyObjC:
-		@traced
+		#@traced
 		def init(self):
 			self = super(ForgeryProgressWindow, self).init()
 			return self
 		
-		@traced
+		#@traced
 		def setupWithTitle_label_cancelAction_(self, title, label, cancelAction):
 			self.window().setTitle_(title)
 			self.label.setStringValue_(label)
@@ -100,17 +100,17 @@ class ForgeryProgressWindow(NSWindowController if usePyObjC else wx.Frame):
 			self.progressLabel.setHidden_(True)
 			self.window().makeKeyAndOrderFront_(self)
 		
-		@traced
+		#@traced
 		def updateProgress_currentItem_amount_(self, progressText, currentItem, progress):
 			self.progressBar.setDoubleValue_(progress)
 			self.currentItemLabel.setStringValue_(currentItem)
 			self.progressLabel.setStringValue_(progressText)
 		
-		@traced
+		#@traced
 		def doUpdateProgress_(self, params):
 			self.updateProgress_currentItem_amount_(*params)
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def cancelClicked_(self, sender):
 			self.cancelAction()

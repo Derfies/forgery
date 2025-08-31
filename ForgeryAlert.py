@@ -136,7 +136,7 @@ def runApplicationModalAlert(messageText, informativeText, buttons):
 				24,
 				(
 					15,
-					wx.StaticBitmap(dialog, -1, wx.BitmapFromImage(wx.Image(os.path.join(resourcesDir, 'Forgery.png')).Scale(64, 64))),
+					wx.StaticBitmap(dialog, -1, wx.Bitmap(wx.Image(os.path.join(resourcesDir, 'Forgery.png')).Scale(64, 64))),
 					20,
 				),
 				16,
@@ -186,14 +186,14 @@ if usePyObjC:
 	class ForgeryWindowModalAlertDelegate(NSObject):
 		func = None
 		
-		@traced
+		#@traced
 		def initWithFunc_(self, func):
 			self = super(ForgeryWindowModalAlertDelegate, self).init()
 			if self:
 				self.func = func
 			return self
 		
-		@traced
+		#@traced
 		def alertDidEnd_returnCode_contextInfo_(self, alert, result, context):
 			alert.window().orderOut_(alert)
 			self.func(result)

@@ -33,7 +33,7 @@ class ForgeryFillTool(ForgeryTool.ForgeryTool):
 	toolID = ID.FILL_TOOL
 	position = (1, 1)
 	
-	@traced
+	#@traced
 	def mouseDown(self, modifiers):
 		polygon = self.data.fillPolygon(self.mouse1.convertTo('object'))
 		self.openUndoGroup(u"Fill Polygon '%s'" % (polygon.elementID, ))

@@ -70,7 +70,7 @@ class ForgeryPalette(NSWindowController if usePyObjC else wx.MiniFrame):
 	def document(self):
 		return self.mode.document
 	@property
-	@traced
+	#@traced
 	def preferences(self):
 		return self.document.preferences if self.document else self.app.preferences
 	@property
@@ -113,7 +113,7 @@ class ForgeryPalette(NSWindowController if usePyObjC else wx.MiniFrame):
 	
 	if usePyObjC:
 		
-		@traced
+		#@traced
 		def init(self):
 			#self = super(ForgeryPalette, self).initWithWindowNibName_(u'ForgeryPalette')
 			self = super(ForgeryPalette, self).init()
@@ -139,7 +139,7 @@ class ForgeryPalette(NSWindowController if usePyObjC else wx.MiniFrame):
 			bottom = frame.GetBottom()
 			return (left, top, right, bottom)
 	
-	@traced
+	#@traced
 	def updatePosition(self):
 		if self.isDocked:
 			try:
@@ -151,59 +151,60 @@ class ForgeryPalette(NSWindowController if usePyObjC else wx.MiniFrame):
 		else:
 			self.moveTo(self.position)
 	
-	@traced
+	#@traced
 	def updateVisibility(self):
 		if self.isVisible and self.app.documents:
 			self.show()
 		else:
 			self.hide()
 	
-	@traced
+	#@traced
 	def updateSelection(self):
 		if usePyObjC:
 			tag = self.elementToTag[self.currentObject]
 			self.matrix.selectCellWithTag_(tag)
 			self.matrix.cellWithTag_(tag).setState_(True)
 		else:
-			for button in self.buttons.itervalues():
+			for button in self.buttons.values():
 				button.OnUpdate()
 	
-	@traced
+	#@traced
 	def toggleText(self):
 		if self.isVisible:
 			return u"Hide Palette" if usePyObjC else u"Hide &Palette"
 		else:
 			return u"Show Palette" if usePyObjC else u"Show &Palette"
 	
-	@traced
+	#@traced
 	def setTitle(self, title):
 		if usePyObjC:
 			self.window().setTitle_(title)
 		else:
 			self.SetTitle(title)
 	
-	@traced
+	#@traced
 	def show(self):
 		if usePyObjC:
 			self.showWindow_(self)
 		else:
 			self.Show()
 	
-	@traced
+	#@traced
 	def hide(self):
 		if usePyObjC:
 			self.window().close()
 		else:
 			self.Hide()
 	
-	@traced
-	def moveTo(self, (x, y)):
+	#@traced
+	def moveTo(self, p):
+		(x, y) = p
 		if usePyObjC:
 			self.window().setFrameTopLeftPoint_((x, y))
 		else:
-			self.MoveXY(x, y)
+			self.Move(x, y)
 	
-	@traced
+	#@traced
 	def moved(self):
 		myLeft, myTop, myRight, myBottom = self.getFrame()
 		itsLeft, itsTop, itsRight, itsBottom = self.document.getFrame()
@@ -215,7 +216,7 @@ class ForgeryPalette(NSWindowController if usePyObjC else wx.MiniFrame):
 			self.position = (myLeft, myTop)
 		self.updatePosition()
 	
-	@traced
+	#@traced
 	def update(self):
 		self.delegate.setupElements()
 		self.setTitle(self.title)
@@ -237,8 +238,8 @@ class ForgeryPalette(NSWindowController if usePyObjC else wx.MiniFrame):
 			self.window().setContentSize_(self.matrix.frame().size)
 			
 			tag = 1
-			for row in xrange(rows):
-				for col in xrange(cols):
+			for row in range(rows):
+				for col in range(cols):
 					cell = self.matrix.cellAtRow_column_(row, col)
 					cell.setImage_(self.icons.get((row, col), None))
 					cell.setBezelStyle_(NSShadowlessSquareBezelStyle)
@@ -267,8 +268,8 @@ class ForgeryPalette(NSWindowController if usePyObjC else wx.MiniFrame):
 				self.sizer.SetCols(cols)
 			else:
 				self.sizer = wx.GridSizer(rows = rows, cols = cols, vgap = 0, hgap = 0)
-			for row in xrange(rows):
-				for col in xrange(cols):
+			for row in range(rows):
+				for col in range(cols):
 					index = row * cols + col
 					if (row, col) in self.elements:
 						self.buttons[(row, col)] = ForgeryPaletteButton(self, self.elements[(row, col)], self.icons[(row, col)])
@@ -285,30 +286,30 @@ class ForgeryPalette(NSWindowController if usePyObjC else wx.MiniFrame):
 		self.updateVisibility()
 		self.updatePosition()
 	
-	@traced
+	#@traced
 	def select(self, obj):
 		if self.currentObject != obj:
 			self.delegate.deactivate(self.currentObject)
 			self.currentObject = obj
 			self.delegate.activate(self.currentObject)
 	
-	@traced
+	#@traced
 	def doubleClick(self, obj):
 		self.delegate.doubleClick(obj)
 	
 	if usePyObjC:
 		
-		@traced
+		#@traced
 		def windowDidMove_(self, notification):
 			self.moved()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def select_(self, sender):
 			self.select(self.tagToElement[sender.selectedCell().tag()])
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def doubleClick_(self, sender):
 			self.select_(sender)
 			self.doubleClick(self.currentObject)
@@ -324,7 +325,7 @@ class ForgeryPalette(NSWindowController if usePyObjC else wx.MiniFrame):
 			)
 			self.Bind(wx.EVT_CLOSE, errorWrap(self.OnClose))
 			self.Bind(wx.EVT_MOVE, errorWrap(self.OnMoved))
-			self.SetCursor(wx.StockCursor(wx.CURSOR_ARROW))
+			self.SetCursor(wx.Cursor(wx.CURSOR_ARROW))
 		
 		def OnClose(self, event):
 			if event.CanVeto() and self.IsShown():
@@ -348,7 +349,7 @@ class ForgeryPaletteDelegate(NSObject if usePyObjC else object):
 	
 	# Shared
 	
-	@traced
+	#@traced
 	def setupElements(self):
 		self.elements = {}
 		self.icons = {}
@@ -395,7 +396,7 @@ if not usePyObjC:
 			#self.Bind(wx.EVT_BUTTON, errorWrap(self.OnClick))
 			#self.Bind(wx.EVT_TOGGLEBUTTON, errorWrap(self.OnClick))
 			#self.Bind(wx.EVT_UPDATE_UI, errorWrap(self.OnUpdate))
-			self.SetCursor(wx.StockCursor(wx.CURSOR_ARROW))
+			self.SetCursor(wx.Cursor(wx.CURSOR_ARROW))
 			self.OnUpdate()
 		
 		#def Notify(self):
@@ -403,7 +404,7 @@ if not usePyObjC:
 		
 		def OnClick(self, event):
 			self.owner.select(self.obj)
-			for sibling in self.owner.buttons.itervalues():
+			for sibling in self.owner.buttons.values():
 				if isinstance(sibling, ForgeryPaletteButton):
 					sibling.OnUpdate()
 		

@@ -119,7 +119,7 @@ class ForgeryViewDelegate(NSObject if usePyObjC else object):
 			super(ForgeryViewDelegate, self).__init__()
 			self.document = document
 	
-	@traced
+	#@traced
 	def texturesUpdated(self):
 		pass
 	
@@ -218,7 +218,7 @@ class ForgeryViewDelegate(NSObject if usePyObjC else object):
 		glLineWidth(1.0)
 		glBegin(GL_LINES)
 		invalidLines = []
-		for l in self.data.lines.itervalues():
+		for l in self.data.lines.values():
 			if not l.isValid(self.data):
 				invalidLines.append(l)
 			if l.side0:

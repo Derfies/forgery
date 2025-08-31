@@ -84,11 +84,11 @@ class ForgerysceAExporter(object):
 		return self.__delattr__(key)
 	
 	def indexData(self, data):
-		for polygon in data.polygons.itervalues():
+		for polygon in data.polygons.values():
 			polygon.findSides()
 		
 		self.indexedData = {}
-		for category, elements in data.iteritems():
+		for category, elements in data.items():
 			indexer = getattr(self, 'index' + capitalize(category))
 			if callable(indexer):
 				indexer(elements)

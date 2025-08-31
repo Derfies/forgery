@@ -220,7 +220,8 @@ class Tracer(object):
 			self.indent(' \'-returned %r', result)
 	
 	def indent(self, format, *args):
-		print (' | ' * self.depth) + (format % args)
+		pass
+		#print (' | ' * self.depth) + (format % args)
 
 _tracer = None
 def tracer():

@@ -105,7 +105,7 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 	
 	# Shared
 	
-	@traced
+	#@traced
 	def loadMap(self, path):
 		if not self.data:
 			if usePyObjC:
@@ -118,36 +118,36 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 		else:
 			self.data.flush()
 	
-	@traced
+	#@traced
 	def saveMap(self, path):
 		with open(path, 'w') as f:
 			self.data.writeToXMLFile(f)
 	
-	@traced
+	#@traced
 	def openUndoGroup(self, name = None):
 		self.undoer.openUndoGroup(name)
 	
-	@traced
+	#@traced
 	def closeUndoGroup(self, name = None):
 		self.undoer.closeUndoGroup(name)
 	
-	@traced
+	#@traced
 	def isDirty(self):
 		return self.undoer.isDirty()
 	
-	@traced
+	#@traced
 	def canSave(self):
 		return self.isDirty()
 	
-	@traced
+	#@traced
 	def canUndo(self):
 		return self.undoer.canUndo()
 	
-	@traced
+	#@traced
 	def canRedo(self):
 		return self.undoer.canRedo()
 	
-	@traced
+	#@traced
 	def undoText(self):
 		text = self.undoer.undoText()
 		if text:
@@ -158,7 +158,7 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 			text += u"	CTRL-Z"
 		return text
 	
-	@traced
+	#@traced
 	def redoText(self):
 		text = self.undoer.redoText()
 		if text:
@@ -169,76 +169,76 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 			text += u"	CTRL-SHIFT-Z"
 		return text
 	
-	@traced
+	#@traced
 	def importShapes(self, shapes):
 		if shapes:
 			self.data.importTextures(shapes)
-			[mode.texturesUpdated() for mode in self.modes.itervalues()]
+			[mode.texturesUpdated() for mode in self.modes.values()]
 			ForgeryInspector.sharedInspector().texturesUpdated()
 	
-	@traced
+	#@traced
 	def undo(self):
 		self.undoer.undo()
 		self.view.refresh()
 		self.view.adjustScrollbars()
 		ForgeryInspector.sharedInspector().update()
 	
-	@traced
+	#@traced
 	def redo(self):
 		self.undoer.redo()
 		self.view.refresh()
 		self.view.adjustScrollbars()
 		ForgeryInspector.sharedInspector().update()
 	
-	@traced
+	#@traced
 	def cutSelection(self):
 		self.currentMode.cutSelection()
 	
-	@traced
+	#@traced
 	def copySelection(self):
 		self.currentMode.copySelection()
 	
-	@traced
+	#@traced
 	def paste(self):
 		self.currentMode.paste()
 	
-	@traced
+	#@traced
 	def deleteSelection(self):
 		self.currentMode.deleteSelection()
 	
-	@traced
+	#@traced
 	def duplicateSelection(self):
 		self.currentMode.duplicateSelection()
 	
-	@traced
+	#@traced
 	def selectAll(self):
 		self.currentMode.selectAll()
 	
-	@traced
+	#@traced
 	def selectNone(self):
 		self.currentMode.selectNone()
 	
-	@traced
+	#@traced
 	def toggleGrid(self):
 		self.snapToGrid = not self.snapToGrid
 	
-	@traced
+	#@traced
 	def changeMode(self, modeID):
 		if modeID != self.mode:
 			self.currentMode.deactivate()
 			self.mode = modeID
 			self.currentMode.activate()
 	
-	@traced
+	#@traced
 	def changeTool(self, toolID):
 		self.changeMode(ID.DRAW_MODE) # just in case
 		self.currentMode.changeTool(toolID)
 	
-	@traced
+	#@traced
 	def clearUndoStates(self):
 		self.undoer.flush()
 	
-	@traced
+	#@traced
 	def updateMenuItem(self, itemID, check, setText):
 		dispatchTable = {
 			ID.UNDO:                   (None, self.undoText),
@@ -257,7 +257,7 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 			self.currentMode.updateMenuItem(itemID, check, setText)
 		return result
 	
-	@traced
+	#@traced
 	def validateUI(self, itemID):
 		dispatchTable = {
 			ID.NEW:                    True,
@@ -289,7 +289,7 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 				result = result()
 		return result
 	
-	@traced
+	#@traced
 	def documentActivated(self):
 		palette = ForgeryPalette.sharedPalette()
 		inspector = ForgeryInspector.sharedInspector()
@@ -303,7 +303,7 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 		#if usePyObjC and palette.isDocked: # this fails in multiple ways
 		#	self.window.addChildWindow_ordered_(palette.window(), NSWindowAbove)
 	
-	@traced
+	#@traced
 	def documentDeactivated(self):
 		#if usePyObjC: # this fails in multiple ways
 		#	palette = ForgeryPalette.sharedPalette()
@@ -314,12 +314,12 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 		#		self.window.removeChildWindow_(inspector.window())
 		self.currentMode.documentDeactivated()
 	
-	@traced
+	#@traced
 	def sized(self):
 		ForgeryPalette.sharedPalette().updatePosition()
 		ForgeryInspector.sharedInspector().updatePosition()
 	
-	@traced
+	#@traced
 	def moved(self):
 		ForgeryPalette.sharedPalette().updatePosition()
 		ForgeryInspector.sharedInspector().updatePosition()
@@ -343,7 +343,7 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 	
 	if usePyObjC: # PyObjC
 		
-		@traced
+		#@traced
 		def init(self):
 			self = super(ForgeryDocument, self).init()
 			if self:
@@ -352,11 +352,11 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 				self.preferences = ForgeryPreferences.sharedPreferences().createDocument(self.data)
 			return self
 		
-		@traced
+		#@traced
 		def windowNibName(self):
 			return u'ForgeryDocument'
 		
-		@traced
+		#@traced
 		def windowControllerDidLoadNib_(self, controller):
 			super(ForgeryDocument, self).windowControllerDidLoadNib_(controller)
 			self.window = controller.window()
@@ -370,7 +370,7 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 			ForgeryPalette.sharedPalette().updateVisibility()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def importShapes_(self, sender):
 			panel = NSOpenPanel.openPanel()
 			panel.setAllowsMultipleSelection_(False)
@@ -379,82 +379,82 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 				self.importShapes(panel.filenames()[0])
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def undo_(self, sender):
 			self.undo()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def reallyUndo_(self, sender):
 			self.undo()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def redo_(self, sender):
 			self.redo()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def reallyRedo_(self, sender):
 			self.redo()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def dumpUndoState_(self, sender): # not used
-			print self.undoer.undoStack
-			print self.undoer.redoStack
+			print(self.undoer.undoStack)
+			print(self.undoer.redoStack)
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def cut_(self, sender):
 			self.cutSelection()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def copy_(self, sender):
 			self.copySelection()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def paste_(self, sender):
 			self.paste()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def delete_(self, sender):
 			self.deleteSelection()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def duplicate_(self, sender):
 			self.duplicateSelection()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def selectAll_(self, sender):
 			self.selectAll()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def selectNone_(self, sender):
 			self.selectNone()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def changeMode_(self, sender):
 			self.changeMode(sender.tag())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def changeTool_(self, sender):
 			self.changeTool(sender.tag())
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def toggleGrid_(self, sender):
 			self.toggleGrid()
 		
-		@traced
+		#@traced
 		def validateMenuItem_(self, item):
 			result = self.updateMenuItem(
 				item.tag(),
@@ -466,7 +466,7 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 			else:
 				return result
 		
-		@traced
+		#@traced
 		def validateUserInterfaceItem_(self, item):
 			result = self.validateUI(item.tag())
 			if result is None:
@@ -474,45 +474,45 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 			else:
 				return result
 		
-		@traced
+		#@traced
 		def windowDidBecomeMain_(self, notification):
 			self.documentActivated()
 		
-		@traced
+		#@traced
 		def windowWillResignMain_(self, notification): # this seems to be undocumented
 			self.documentDeactivated()
 			return super(ForgeryDocument, self).windowWillResignMain_(notification)
 		
-		@traced
+		#@traced
 		def windowWillClose_(self, notification):
 			if len(self.app.documents) < 2:
 				ForgeryInspector.sharedInspector().hide()
 				ForgeryPalette.sharedPalette().hide()
 		
-		@traced
+		#@traced
 		def windowDidResize_(self, notification):
 			self.sized()
 		
-		@traced
+		#@traced
 		def windowDidMove_(self, notification):
 			self.moved()
 		
-		@traced
+		#@traced
 		def readFromFile_ofType_(self, path, typ):
 			self.loadMap(path)
 			self.preferences.update(self.data['preferences'])
 			return True
 		
-		@traced
+		#@traced
 		def writeToFile_ofType_(self, path, typ):
 			self.saveMap(path)
 			return True
 		
-		@traced
+		#@traced
 		def dataOfType_error_(self, typeName, outError):
 			return None, NSError.errorWithDomain_code_userInfo_(NSOSStatusErrorDomain, -4, None) # -4 is unimpErr from CarbonCore
 		
-		@traced
+		#@traced
 		def readFromData_ofType_error_(self, data, typeName, outError):
 			return objc.NO, NSError.errorWithDomain_code_userInfo_(NSOSStatusErrorDomain, -4, None) # -4 is unimpErr from CarbonCore
 		
@@ -560,10 +560,10 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 			self.Bind(wx.EVT_SIZE, errorWrap(self.OnSized))
 			self.Bind(wx.EVT_CLOSE, errorWrap(self.OnClose))
 			
-			self.SetCursor(wx.StockCursor(wx.CURSOR_ARROW))
+			self.SetCursor(wx.Cursor(wx.CURSOR_ARROW))
 			
 			self.modes = ForgeryMode.modes.copy()
-			for modeID, mode in self.modes.iteritems():
+			for modeID, mode in self.modes.items():
 				self.modes[modeID] = mode(self)
 			
 			self.currentMode.activate()
@@ -571,13 +571,13 @@ class ForgeryDocument(NSDocument if usePyObjC else wx.Frame):
 		def SetupMenuBar(self):
 			result = wx.MenuBar()
 			ForgeryMenuBar.CreateMenu(self, ForgeryMenuBar.menus, result)
-			result.SetCursor(wx.StockCursor(wx.CURSOR_ARROW))
+			result.SetCursor(wx.Cursor(wx.CURSOR_ARROW))
 			return result
 			
 		def SetupStatusBar(self):
 			result = self.CreateStatusBar(1, 0, ID.STATUS_BAR)
 			result.Bind(wx.EVT_UPDATE_UI, errorWrap(self.OnUpdateStatusBar))
-			result.SetCursor(wx.StockCursor(wx.CURSOR_ARROW))
+			result.SetCursor(wx.Cursor(wx.CURSOR_ARROW))
 			return result
 		
 		def __GetTitle(self): # no clue why GetTitle takes so long

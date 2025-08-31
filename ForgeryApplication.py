@@ -88,19 +88,19 @@ class ForgeryApplication(NSObject if usePyObjC else wx.App):
 				Class._sharedApplication = Class(False)
 		return Class._sharedApplication
 	
-	@traced
+	#@traced
 	def init(self):
 		self = super(ForgeryApplication, self).init()
 		if self and not ForgeryApplication._sharedApplication:
 			ForgeryApplication._sharedApplication = self
 		return self
 	
-	@traced
+	#@traced
 	def togglePalette(self):
 		self.palette.isVisible = not self.palette.isVisible
 		self.palette.updateVisibility()
 	
-	@traced
+	#@traced
 	def toggleInspector(self):
 		self.inspector.isVisible = not self.inspector.isVisible
 		self.inspector.updateVisibility()
@@ -108,12 +108,12 @@ class ForgeryApplication(NSObject if usePyObjC else wx.App):
 	if usePyObjC:
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def togglePalette_(self, sender):
 			return self.togglePalette()
 		
 		@objc.IBAction
-		@traced
+		#@traced
 		def toggleInspector_(self, sender):
 			return self.toggleInspector()
 		
@@ -150,7 +150,7 @@ class ForgeryApplication(NSObject if usePyObjC else wx.App):
 			dialog = wx.FileDialog(
 				self.frontDocument,
 				defaultDir = self.shapesDialogDirectory,
-				style = wx.OPEN | wx.FILE_MUST_EXIST,
+				style = wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
 				wildcard = "AlephOne Shapes File (*.shpA)|*.shpA|All Files (*.*)|*.*",
 			)
 			try:
@@ -170,7 +170,7 @@ class ForgeryApplication(NSObject if usePyObjC else wx.App):
 			dialog = wx.FileDialog(
 				self.frontDocument,
 				defaultDir = self.openDialogDirectory,
-				style = wx.OPEN | wx.FILE_MUST_EXIST | wx.MULTIPLE,
+				style = wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE,
 				wildcard = "Forgery XML Map (*.sceB)|*.sceB|All Files (*.*)|*.*",
 			)
 			try:
@@ -197,7 +197,7 @@ class ForgeryApplication(NSObject if usePyObjC else wx.App):
 				filename = document.title + '.sceB'
 			dialog = wx.FileDialog(
 				document,
-				style = wx.SAVE,
+				style = wx.FD_SAVE,
 				defaultDir = directory,
 				defaultFile = filename,
 				wildcard = "Forgery XML Map (*.sceB)|*.sceB",

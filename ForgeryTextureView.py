@@ -41,7 +41,7 @@ class ForgeryTextureView(ForgeryViewDelegate.ForgeryViewDelegate):
 	
 	# Shared
 	
-	@traced
+	#@traced
 	def texturesUpdated(self):
 		self.textures = {}
 		self.view.refresh()
@@ -54,17 +54,17 @@ class ForgeryTextureView(ForgeryViewDelegate.ForgeryViewDelegate):
 		self.drawGrid()
 		self.drawData()
 	
-	@traced
+	#@traced
 	def loadTextures(self):
 		keys = self.data.textures.keys()
 		if set(self.textures.keys()) != set(keys):
-			glDeleteTextures(self.textures.values())
+			glDeleteTextures(list(self.textures.values()))
 			ids = glGenTextures(len(keys))
 			try:
 				self.textures = dict(zip(keys, ids))
 			except TypeError:
 				self.textures = {keys[0]: ids}
-			for key, texID in self.textures.iteritems():
+			for key, texID in self.textures.items():
 				texture = self.data.textures[key]
 				w, h = texture.size
 				image = texture.toRGBA()
@@ -99,7 +99,7 @@ class ForgeryTextureView(ForgeryViewDelegate.ForgeryViewDelegate):
 	
 	if usePyObjC:
 		
-		@traced
+		#@traced
 		def init(self):
 			self = super(ForgeryTextureView, self).init()
 			if self:

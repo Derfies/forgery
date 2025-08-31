@@ -30,7 +30,7 @@ import ForgeryElements, ForgeryUndoManager, ForgeryXMLParser
 if usePyObjC:
 	from Foundation import *
 	import objc
-	import ForgeryApplication
+import ForgeryApplication
 
 import os
 
@@ -57,7 +57,7 @@ class ForgeryMap(NSObject if usePyObjC else object):
 	undoManager = objc.ivar('undoManager') if usePyObjC else None
 	
 	if usePyObjC:
-		@traced
+		#@traced
 		def init(self):
 			self = super(ForgeryMap, self).init()
 			if self:
@@ -70,7 +70,7 @@ class ForgeryMap(NSObject if usePyObjC else object):
 			self.undoManager = ForgeryUndoManager.ForgeryUndoManager()
 			self.flush()
 	
-	@traced
+	#@traced
 	def flush(self):
 		self.annotations = {}
 		self.layers      = {
@@ -96,7 +96,7 @@ class ForgeryMap(NSObject if usePyObjC else object):
 	def __getitem__(self, key):
 		return getattr(self, key)
 	
-	@traced
+	#@traced
 	def readFromXMLFile(self, f):
 		self.flush()
 		if f:
@@ -105,11 +105,11 @@ class ForgeryMap(NSObject if usePyObjC else object):
 			self.undoManager.closeUndoGroup()
 			self.undoManager.flush()
 	
-	@traced
+	#@traced
 	def writeToXMLFile(self, f):
 		print >> f, self.toXML()
 	
-	@traced
+	#@traced
 	def toXML(self):
 		return self.elementsToXML(
 			self.annotations.values() +
@@ -123,7 +123,7 @@ class ForgeryMap(NSObject if usePyObjC else object):
 			self.vertices.values()
 		)
 	
-	@traced
+	#@traced
 	def elementsToXML(self, elements):
 		elements = [element for element in elements if element]
 		elements.sort(cmp = lambda lhs, rhs: cmp(lhs.elementID, rhs.elementID))
@@ -159,7 +159,7 @@ class ForgeryMap(NSObject if usePyObjC else object):
 		return element.getChildren(self)
 	
 	def linesWithVertex(self, vertex):
-		for line in self.lines.itervalues():
+		for line in self.lines.values():
 			if line.vertex0 == vertex or line.vertex1 == vertex:
 				yield line
 	
@@ -238,7 +238,7 @@ class ForgeryMap(NSObject if usePyObjC else object):
 	def delSurface(self, surface):
 		for element in self.getChildren(surface):
 			self.delElement(element)
-		for line in self.lines.itervalues():
+		for line in self.lines.values():
 			if line.side0:
 				if line.side0.upperSurface is surface:
 					self.delLineSurface(line, 0, 'upper')
@@ -253,7 +253,7 @@ class ForgeryMap(NSObject if usePyObjC else object):
 					self.delLineSurface(line, 1, 'middle')
 				if line.side1.lowerSurface is surface:
 					self.delLineSurface(line, 1, 'lower')
-		for polygon in self.polygons.itervalues():
+		for polygon in self.polygons.values():
 			if polygon.floor is surface:
 				self.delPolygonSurface(polygon, 'floor')
 			if polygon.ceiling is surface:
@@ -265,10 +265,10 @@ class ForgeryMap(NSObject if usePyObjC else object):
 	
 	def delTexture(self, texture):
 		if texture.elementID == '':
-			raise Exception, u"Can't delete the null texture"
+			raise Exception(u"Can't delete the null texture")
 		for element in self.getChildren(texture):
 			self.delElement(element)
-		for surface in self.surfaces.itervalues():
+		for surface in self.surfaces.values():
 			if surface.texture is texture:
 				self.delSurfaceTexture(surface)
 		del self.textures[texture.elementID]
@@ -339,7 +339,8 @@ class ForgeryMap(NSObject if usePyObjC else object):
 		self.undoableAction(self.setSurfaceTexture, (surface, surface.texture))
 		surface.texture = texture
 	
-	def setSurfaceOffset(self, surface, (dx, dy)):
+	def setSurfaceOffset(self, surface, d):
+		(dx, dy) = d
 		self.undoableAction(self.setSurfaceOffset, (surface, (surface.dx, surface.dy)))
 		surface.dx = dx
 		surface.dy = dy
@@ -369,7 +370,7 @@ class ForgeryMap(NSObject if usePyObjC else object):
 			self.undoableAction(self.addSurfaceActionKind, (surface, kind))
 			del surface.actions[kind]
 		else:
-			print u"Action kind %r not found on surface %r" % (kind, surface)
+			print(u"Action kind %r not found on surface %r" % (kind, surface))
 	
 	def addSurfaceEffect(self, surface, effect, properties):
 		if effect in surface.effects:
@@ -383,7 +384,7 @@ class ForgeryMap(NSObject if usePyObjC else object):
 			self.undoableAction(self.addSurfaceEffect, (surface, effect, surface.effects[effect]))
 			del surface.effects[effect]
 		else:
-			print u"Effect %r not found on surface %r" % (effect, surface)
+			print(u"Effect %r not found on surface %r" % (effect, surface))
 	
 	def changeID(self, element, newID):
 		self.undoableAction(self.changeID, (element, element.elementID))
@@ -405,30 +406,33 @@ class ForgeryMap(NSObject if usePyObjC else object):
 						group.remove(obj)
 		
 		for group in allElements:
-			print [element.elementID for element in group]
+			print([element.elementID for element in group])
 		for group in allElements[::-1]:
 			for element in group:
 				self.delElement(element)
 	
-	def moveVertex(self, vertex, (dx, dy)):
+	def moveVertex(self, vertex, d):
+		(dx, dy) = d
 		self.undoableAction(self.moveVertex, (vertex, (-dx, -dy)))
 		vertex.move(dx, dy)
 	
-	def moveElements(self, elements, (dx, dy)):
+	def moveElements(self, elements, d):
+		(dx, dy) = d
 		vertices = set()
 		for element in elements:
 			vertices.update(element.getAllVertexAncestors())
 		for vertex in vertices:
 			self.moveVertex(vertex, (dx, dy))
 	
-	def fillPolygon(self, (x, y)):
+	def fillPolygon(self, p):
+		(x, y) = p
 		# This algorithm was blatantly stolen from Pfhorge, and then heavily pythonified and simplified.
-		for polygon in self.polygons.itervalues():
+		for polygon in self.polygons.values():
 			if (x, y) in polygon:
 				raise ForgerySpaceOccupiedError(polygon)
 		
 		intersections = []
-		for l in self.lines.itervalues():
+		for l in self.lines.values():
 			x0, y0 = l.x0, l.y0
 			x1, y1 = l.x1, l.y1
 			dx, dy = l.dx, l.dy
@@ -518,12 +522,12 @@ class ForgeryMap(NSObject if usePyObjC else object):
 					raise ForgeryPointOutsidePolygonError
 				else:
 					return result
-			except ForgeryFillError, e:
+			except ForgeryFillError as e:
 				if not firstException:
 					firstException = e
 		raise firstException
 	
-	@traced
+	#@traced
 	def importTextures(self, shpA):
 		# FIXME: delete textures from other shapes files
 		collectionIDs = [
@@ -544,7 +548,7 @@ class ForgeryMap(NSObject if usePyObjC else object):
 		import ForgeryProgressWindow
 		#progressWindow = ForgeryProgressWindow.ForgeryProgressWindow.alloc().initWithWindowNibName_('ForgeryApplication')
 		progressWindow = ForgeryApplication.sharedApplication().progressWindow
-		print repr(progressWindow)
+		print(repr(progressWindow))
 		progressWindow.setup(u"Loading Textures", u"Reading %s..." % (os.path.basename(shpA), ))
 		progressWindow.setProgressMaximum(len(collectionIDs))
 		if usePyObjC:
@@ -559,7 +563,7 @@ class ForgeryMap(NSObject if usePyObjC else object):
 			self.doImportTextures(*args)
 			del self, args
 	
-	@traced
+	#@traced
 	def doImportTextures(self, collectionIDs, loader, progressWindow):
 		for index, (name, collectionID) in enumerate(collectionIDs):
 			progressWindow.updateProgress(index, u"%s collection (ID %s)" % (name.capitalize(), collectionID), u"%s of %s" % (index + 1, len(collectionIDs)))
@@ -575,7 +579,7 @@ class ForgeryMap(NSObject if usePyObjC else object):
 					pixels = pixels,
 				)
 				self.addTexture(texture)
-				for surface in self.surfaces.itervalues():
+				for surface in self.surfaces.values():
 					surface.texturesUpdated(self)
 				ForgeryApplication.sharedApplication().palette.update()
 		progressWindow.cleanUp()
@@ -662,7 +666,7 @@ class ForgeryShapesLoader(NSObject if usePyObjC else object):
 				collection = collections[collectionID]
 				clut = self.extractCLUT(collection, clutID)
 				result = []
-				for bitmapID in xrange(getSInt16(collection[26:28])):
+				for bitmapID in range(getSInt16(collection[26:28])):
 					width, height, flags, pixels = self.extractBitmap(collection, bitmapID)
 					pixels = list(pixels)
 					for i, pixel in enumerate(pixels):
@@ -672,7 +676,7 @@ class ForgeryShapesLoader(NSObject if usePyObjC else object):
 			collection = collections[collectionID]
 			clut = self.extractCLUT(collection, clutID)
 			result = []
-			for bitmapID in xrange(getSInt16(collection[26:28])):
+			for bitmapID in range(getSInt16(collection[26:28])):
 				width, height, flags, pixels = self.extractBitmap(collection, bitmapID)
 				pixels = list(pixels)
 				for i, pixel in enumerate(pixels):
@@ -701,17 +705,17 @@ class ForgeryShapesLoader(NSObject if usePyObjC else object):
 			offset = offset16
 			length = length16
 		if offset <= 0:
-			raise ValueError, offset
+			raise ValueError(offset)
 		if length <= 0:
-			raise ValueError, length
+			raise ValueError(length)
 		f.seek(offset)
 		result = readChars(f, length)
 		version = getSInt16(result[0:2])
 		kind = getSInt16(result[2:4])
 		if version < 0:
-			raise ValueError, version
+			raise ValueError(version)
 		if kind < 0:
-			raise ValueError, kind
+			raise ValueError(kind)
 		return result
 
 	def extractCLUT(self, collection, clutID):
@@ -722,7 +726,7 @@ class ForgeryShapesLoader(NSObject if usePyObjC else object):
 		colorsPerClut = getSInt16(colorsPerClut)
 		clutCount = getSInt16(clutCount)
 		if clutID >= clutCount:
-			raise IndexError, clutID
+			raise IndexError(clutID)
 		clutOffset = getSInt32(collection[10:14])
 		
 		cluts = uniformSplit(collection[clutOffset:clutOffset + 8 * colorsPerClut * clutCount], 8 * colorsPerClut)
@@ -746,7 +750,7 @@ class ForgeryShapesLoader(NSObject if usePyObjC else object):
 		p = collection[26:]
 		bitmapCount = getSInt16(p[0:2])
 		if bitmapID >= bitmapCount:
-			raise IndexError, bitmapID
+			raise IndexError(bitmapID)
 		bitmapOffsetTableOffset = getSInt32(p[2:6])
 		bitmapOffsetTable = collection[bitmapOffsetTableOffset:]
 		#print getSInt32(bitmapOffsetTable[4 * bitmapID:])
@@ -758,9 +762,9 @@ class ForgeryShapesLoader(NSObject if usePyObjC else object):
 		bytesPerRow = getSInt16(p[4:6])
 		flags = getUInt16(p[6:8])
 		if width < 0:
-			raise ValueError, width
+			raise ValueError(width)
 		if height < 0:
-			raise ValueError, height
+			raise ValueError(height)
 		
 		# parse/decode pixel data
 		p = p[22:]
@@ -772,22 +776,22 @@ class ForgeryShapesLoader(NSObject if usePyObjC else object):
 		if bytesPerRow != -1: # this is an uncompressed bitmap, so we can copy pixel by pixel
 			pixels = []
 			if flags & COLUMN_ORDER_BIT: # column-order pixels, transpose the image
-				for y in xrange(height):
-					for x in xrange(width):
+				for y in range(height):
+					for x in range(width):
 						pixels.append(getUInt8(p[x * bytesPerRow + y]))
 			else: # normal, plain, wonderful bitmap: just copy pixel by pixel
-				for y in xrange(height):
-					for x in xrange(width):
+				for y in range(height):
+					for x in range(width):
 						pixels.append(getUInt8(p[y * bytesPerRow + x]))
 		else:
 			pixels = [None] * width * height
 			# this is an RLE bitmap: for each column, read 2 values (p0 and p1),
 			# leave p0 pixels blank, copy (p1 - p0) pixels and repeat for the next column
-			for x in xrange(width):
+			for x in range(width):
 				p0 = readInt16(p[0:2]) # y coord of the first non-transparent pixel
 				p1 = readInt16(p[2:4]) # y coord of the last non-transparent pixel
 				p = p[4:]
-				for i in xrange(p1 - p0): # copy p1 - p0 pixels
+				for i in range(p1 - p0): # copy p1 - p0 pixels
 					pixels[x + (p0 + i) * width] = getUInt8(p[i])
 				p = p[p1 - p0:]
 		return (width, height, flags, pixels)

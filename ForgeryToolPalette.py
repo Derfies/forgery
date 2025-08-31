@@ -34,15 +34,15 @@ class ForgeryToolPalette(ForgeryPalette.ForgeryPaletteDelegate):
 		fset = lambda self, value: self.mode.changeTool(value),
 	)
 	
-	@traced
+	#@traced
 	def setupElements(self):
 		if not self.tools:
 			self.tools = {}
-			for toolID, tool in ForgeryTool.tools.iteritems():
+			for toolID, tool in ForgeryTool.tools.items():
 				self.tools[toolID] = tool(self.mode.document)
 		self.elements = {}
 		self.icons = {}
-		for toolID, tool in self.tools.iteritems():
+		for toolID, tool in self.tools.items():
 			self.elements[tool.position] = toolID
 			self.icons[tool.position] = tool.icon
 	

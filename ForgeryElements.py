@@ -55,7 +55,7 @@ class ForgeryElement(object):
 		self.parents = {}
 	
 	def findParents(self, elements):
-		for key, value in self.parents.copy().iteritems():
+		for key, value in self.parents.copy().items():
 			if not isinstance(value, ForgeryElement) and value is not None:
 				setattr(self, key, elements[self.parentCategories[key]][value])
 	
@@ -92,13 +92,13 @@ class ForgeryElement(object):
 	
 	def xmlReference(self, **extraAttributes):
 		result = '<%s id="%s"' % (self.xmlClass, self.elementID)
-		for name, value in extraAttributes.iteritems():
+		for name, value in extraAttributes.items():
 			result += ' %s="%s"' % (name, value)
 		result += '/>'
 		return result
 	
 	def getParents(self):
-		return self.parents.itervalues()
+		return self.parents.values()
 	
 	def isAncestor(self, other):
 		if other is None:
@@ -106,7 +106,7 @@ class ForgeryElement(object):
 		try:
 			parents = other.getParents()
 		except AttributeError:
-			print u"%r has no getParents method" % (other, )
+			print(u"%r has no getParents method" % (other, ))
 			return False
 		for obj in parents:
 			if self is obj or self.isAncestor(obj):
@@ -329,7 +329,11 @@ class ForgeryLine(ForgeryMoveableElement):
 		self.side1 = side1
 	
 	def __len__(self):
-		return math.sqrt(self.lengthSquared())
+		#return math.sqrt(self.lengthSquared())
+
+		# Round or convert to int  - python 3 will not allow float return values
+		# here.
+		return int(math.sqrt(self.lengthSquared()))
 	
 	def getParams(self):
 		result = []
@@ -342,7 +346,7 @@ class ForgeryLine(ForgeryMoveableElement):
 	
 	def getChildren(self, data):
 		result = []
-		for p in data.polygons.itervalues():
+		for p in data.polygons.values():
 			if self in iter(p):
 				result.append(p)
 		return tuple(result)
@@ -751,14 +755,14 @@ class ForgerySurface(ForgeryElement):
 				result.append(self.light.xmlReference())
 		if self.texture:
 			result.append(self.texture.xmlReference())
-		for effect, data in self.effects.iteritems():
+		for effect, data in self.effects.items():
 			tag = '<effect kind="%s"' % (effect, )
-			for key, value in data.iteritems():
+			for key, value in data.items():
 				tag += ' %s="%s"' % (key, value)
 			tag += '/>'
 			result.append(tag)
-		for kind in self.actions.itervalues():
-			for action in kind.itervalues():
+		for kind in self.actions.values():
+			for action in kind.values():
 				result.append(action.toXML())
 		if self.light or self.texture or self.effects or self.actions:
 			result.append('</%s>' % (self.xmlClass, ))
@@ -842,7 +846,7 @@ class ForgerySurface(ForgeryElement):
 				image = image.Scale(size, size, wx.IMAGE_QUALITY_HIGH)
 			except AttributeError: # wx 2.6 can't do IMAGE_QUALITY_HIGH
 				image = image.Scale(size, size)
-			result = wx.BitmapFromImage(image)
+			result = wx.Bitmap(image)
 		return result
 
 class ForgeryTexture(ForgeryElement):
@@ -904,10 +908,10 @@ class ForgeryTexture(ForgeryElement):
 			self.__pixels = pixels # it seems that NSImageRep does not copy the pixel data, so we must retain it here
 		else:
 			import wx
-			self._image = wx.EmptyImage(width, height)
+			self._image = wx.Image(width, height)
 			data = []
-			for y in xrange(height):
-				for x in xrange(width):
+			for y in range(height):
+				for x in range(width):
 					pixel = pixels[x + width * y]
 					self._image.SetRGB(x, y, pixel[0], pixel[1], pixel[2])
 					if self._image.HasAlpha():
@@ -1019,7 +1023,7 @@ class ForgeryTexture(ForgeryElement):
 				adata = image.GetAlpha()
 			else:
 				adata = '\xFF' * len(rdata)
-			data = ''.join([r + g + b + a for r, g, b, a in zip(rdata, gdata, bdata, adata)])
+			data = ''.join([str(r) + str(g) + str(b) + str(a) for r, g, b, a in zip(rdata, gdata, bdata, adata)])
 		return data
 	
 	def generateImage(self):
@@ -1039,8 +1043,8 @@ class ForgeryTexture(ForgeryElement):
 			else: # null image
 				size = 32
 				pixels = []
-				for y in xrange(size):
-					for x in xrange(size):
+				for y in range(size):
+					for x in range(size):
 						# colors
 						#color = (x * 255 / size, y * 255 / size, 0xFF - (x + y) * 255 / (2 * size), 0xFF)
 						
@@ -1093,7 +1097,7 @@ class ForgeryVertex(ForgeryMoveableElement):
 	
 	def getChildren(self, data):
 		result = []
-		for l in data.lines.itervalues():
+		for l in data.lines.values():
 			if l.vertex0 is self or l.vertex1 is self:
 				result.append(l)
 		return tuple(result)

@@ -91,114 +91,114 @@ class ForgeryTool(object):
 		else:
 			self.icon = wx.Bitmap(os.path.join(resourcesDir, self.iconFileName))
 	
-	@traced
+	#@traced
 	def refresh(self):
 		return self.view.refresh()
 	
-	@traced
+	#@traced
 	def openUndoGroup(self, name = None):
 		return self.document.openUndoGroup(name)
 	
-	@traced
+	#@traced
 	def closeUndoGroup(self, name = None):
 		return self.document.closeUndoGroup(name)
 	
-	@traced
+	#@traced
 	def addDrawHook(self, hook):
 		return self.viewDelegate.addDrawHook(hook)
 	
-	@traced
+	#@traced
 	def removeDrawHook(self, hook):
 		return self.viewDelegate.removeDrawHook(hook)
 	
-	@traced
+	#@traced
 	def adjustScrollbars(self):
 		return self.view.adjustScrollbars()
 	
-	@traced
+	#@traced
 	def activate(self):
 		self.setCursor(self.cursor)
 	
-	@traced
+	#@traced
 	def deactivate(self):
 		self.setCursor(None)
 	
-	@traced
+	#@traced
 	def setCursor(self, cursor):
 		self.view.setCursor(cursor)
 	
-	@traced
+	#@traced
 	def validateUI(self, itemID):
 		return None
 	
-	@traced
+	#@traced
 	def getStatusText(self):
 		return u""
 	
-	@traced
+	#@traced
 	def cutSelection(self):
 		pass
 	
-	@traced
+	#@traced
 	def copySelection(self):
 		pass
 	
-	@traced
+	#@traced
 	def paste(self):
 		pass
 	
-	@traced
+	#@traced
 	def deleteSelection(self):
 		pass
 	
-	@traced
+	#@traced
 	def duplicateSelection(self):
 		pass
 	
-	@traced
+	#@traced
 	def selectAll(self):
 		pass
 	
-	@traced
+	#@traced
 	def selectNone(self):
 		pass
 	
-	@traced
+	#@traced
 	def doubleClick(self):
 		pass
 	
-	@traced
+	#@traced
 	def mouseUp(self, modifiers):
-		print "mouseUp at (%s, %s)" % tuple(self.mouse1)
+		print("mouseUp at (%s, %s)" % tuple(self.mouse1))
 	
-	@traced
+	#@traced
 	def mouseDown(self, modifiers):
-		print "mouseDown at (%s, %s)" % tuple(self.mouse1)
+		print("mouseDown at (%s, %s)" % tuple(self.mouse1))
 	
 	def mouseDragged(self, modifiers):
-		print "mouseDragged from (%s, %s) to (%s, %s)" % (tuple(self.mouse0) + tuple(self.mouse1))
+		print("mouseDragged from (%s, %s) to (%s, %s)" % (tuple(self.mouse0) + tuple(self.mouse1)))
 	
-	@traced
+	#@traced
 	def commandDown(self):
 		pass
 	
-	@traced
+	#@traced
 	def commandUp(self):
 		pass
 	
-	@traced
+	#@traced
 	def optionDown(self):
 		pass
 	
-	@traced
+	#@traced
 	def optionUp(self):
 		pass
 	
-	@traced
+	#@traced
 	def shiftDown(self):
 		pass
 	
-	@traced
+	#@traced
 	def shiftUp(self):
 		pass
 

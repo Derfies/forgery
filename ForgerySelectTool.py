@@ -71,21 +71,21 @@ class ForgerySelectTool(ForgeryTool.ForgeryTool):
 		self.clickOrigin = None
 		self.modifiers = (False, False, False) # command, option, shift
 	
-	@traced
+	#@traced
 	def activate(self):
 		super(ForgerySelectTool, self).activate()
 		self.addDrawHook(self.drawSelection)
 		self.refresh()
 		self.inspector.update()
 	
-	@traced
+	#@traced
 	def deactivate(self):
 		self.removeDrawHook(self.drawSelection)
 		super(ForgerySelectTool, self).deactivate()
 		self.refresh()
 		self.inspector.update()
 	
-	@traced
+	#@traced
 	def validateUI(self, itemID):
 		dispatchTable = {
 			ID.CUT:        self.objectsAreSelected,
@@ -101,14 +101,14 @@ class ForgerySelectTool(ForgeryTool.ForgeryTool):
 			result = result()
 		return result
 	
-	@traced
+	#@traced
 	def objectsAreSelected(self):
 		if self.selection:
 			return True
 		else:
 			return False
 	
-	@traced
+	#@traced
 	def getStatusText(self):
 		count = len(self.selection)
 		if count == 1:
@@ -116,7 +116,7 @@ class ForgerySelectTool(ForgeryTool.ForgeryTool):
 		else:
 			return u"%s objects selected" % count
 	
-	@traced
+	#@traced
 	def cutSelection(self):
 		if len(self.selection) == 1:
 			undoName = u"Cut Object '%s'" % (tuple(self.selection)[0].elementID, )
@@ -125,11 +125,11 @@ class ForgerySelectTool(ForgeryTool.ForgeryTool):
 		self.copySelection()
 		self.deleteSelection(undoName = undoName)
 	
-	@traced
+	#@traced
 	def copySelection(self): # note that this is not undoable
 		self.sendXMLToPasteboard(self.data.elementsToXML(self.selection))
 	
-	@traced
+	#@traced
 	def paste(self):
 		self.openUndoGroup(u"Paste")
 		# FIXME
@@ -138,7 +138,7 @@ class ForgerySelectTool(ForgeryTool.ForgeryTool):
 		self.adjustScrollbars()
 		self.inspector.update()
 	
-	@traced
+	#@traced
 	def deleteSelection(self, undoName = None):
 		if not undoName:
 			if len(self.selection) == 1:
@@ -152,7 +152,7 @@ class ForgerySelectTool(ForgeryTool.ForgeryTool):
 		self.adjustScrollbars()
 		self.inspector.update()
 	
-	@traced
+	#@traced
 	def duplicateSelection(self):
 		if len(self.selection) == 1:
 			self.openUndoGroup(u"Duplicate Object '%s'" % (tuple(self.selection)[0].elementID, ))
@@ -161,7 +161,7 @@ class ForgerySelectTool(ForgeryTool.ForgeryTool):
 		# FIXME
 		self.closeUndoGroup()
 	
-	@traced
+	#@traced
 	def selectAll(self):
 		self.selection = set( \
 			self.data.polygons.values() + \
@@ -171,13 +171,13 @@ class ForgerySelectTool(ForgeryTool.ForgeryTool):
 		self.refresh()
 		self.inspector.update()
 	
-	@traced
+	#@traced
 	def selectNone(self):
 		self.selection = set()
 		self.refresh()
 		self.inspector.update()
 	
-	@traced
+	#@traced
 	def mouseDown(self, modifiers):
 		self.modifiers = modifiers
 		pos = self.clickOrigin = self.mouse1.convertTo('object')
@@ -280,7 +280,7 @@ class ForgerySelectTool(ForgeryTool.ForgeryTool):
 		self.adjustScrollbars()
 		self.inspector.update()
 	
-	@traced
+	#@traced
 	def mouseUp(self, modifiers):
 		if self.modifiers == (True, False, False): # command key is down
 			pass
@@ -323,17 +323,20 @@ class ForgerySelectTool(ForgeryTool.ForgeryTool):
 		self.refresh()
 		self.inspector.update()
 	
-	@traced
+	#@traced
 	def sendXMLToPasteboard(self, xml):
 		# FIXME
 		pass
 	
-	@traced
+	#@traced
 	def getXMLFromPasteboard(self):
 		# FIXME
 		return None
 	
-	def __circleIntersectsSelectionBox(self, (x, y), r, (x0, y0), (x1, y1)):
+	def __circleIntersectsSelectionBox(self, p, r, p0, p1):
+		(x, y) = p
+		(x0, y0) = p0
+		(x1, y1) = p1
 		if x + r > x0 and y + r > y0 and x - r < x1 and y - r < y1:
 			if x0 > x and y0 > y:
 				if (x0 - x) * (x0 - x) + (y0 - y) * (y0 - y) < r * r:

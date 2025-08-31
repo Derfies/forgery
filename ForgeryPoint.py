@@ -82,46 +82,46 @@ class ForgeryPoint(object):
 				x, y = coordinates.x, coordinates.y
 				coordinates = coordinates.coordinates
 			elif y is not None:
-				raise TypeError, "__init__() takes exactly 2 arguments (5 given)"
+				raise TypeError("__init__() takes exactly 2 arguments (5 given)")
 			elif x is not None:
-				raise TypeError, "__init__() takes exactly 2 arguments (4 given)"
+				raise TypeError("__init__() takes exactly 2 arguments (4 given)")
 			else:
-				raise TypeError, "__init__() takes exactly 2 arguments (3 given)"
+				raise TypeError("__init__() takes exactly 2 arguments (3 given)")
 		elif hasattr(x, '__iter__'):
 			if y is None:
 				x, y = x
 			else:
-				raise TypeError, "__init__() takes exactly 4 arguments (5 given)"
+				raise TypeError("__init__() takes exactly 4 arguments (5 given)")
 		elif usePyObjC and isinstance(x, NSPoint):
 			if y is None:
 				x, y = x.x, x.y
 			else:
-				raise TypeError, "__init__() takes exactly 4 arguments (5 given)"
+				raise TypeError("__init__() takes exactly 4 arguments (5 given)")
 		elif usePyObjC and isinstance(x, NSSize):
 			if y is None:
 				x, y = x.width, x.height
 			else:
-				raise TypeError, "__init__() takes exactly 4 arguments (5 given)"
+				raise TypeError("__init__() takes exactly 4 arguments (5 given)")
 		elif not usePyObjC and isinstance(x, (wx.Point, wx.Point2D)):
 			if y is None:
 				x, y = x.x, x.y
 			else:
-				raise TypeError, "__init__() takes exactly 4 arguments (5 given)"
+				raise TypeError("__init__() takes exactly 4 arguments (5 given)")
 		elif not usePyObjC and isinstance(x, wx.Size):
 			if y is None:
 				x, y = x.width, x.height
 			else:
-				raise TypeError, "__init__() takes exactly 4 arguments (5 given)"
+				raise TypeError("__init__() takes exactly 4 arguments (5 given)")
 		if view is None:
-			raise TypeError, "__init__() takes exactly 5 arguments (2 given)"
+			raise TypeError("__init__() takes exactly 5 arguments (2 given)")
 		elif x is None:
-			raise TypeError, "__init__() takes exactly 5 arguments (3 given)"
+			raise TypeError("__init__() takes exactly 5 arguments (3 given)")
 		elif y is None:
-			raise TypeError, "__init__() takes exactly 5 arguments (4 given)"
+			raise TypeError("__init__() takes exactly 5 arguments (4 given)")
 		elif coordinates not in self.possibleCoordinates:
-			raise ValueError, "%s must be one of %s" % (coordinates, self.possibleCoordinates)
+			raise ValueError("%s must be one of %s" % (coordinates, self.possibleCoordinates))
 		elif not isinstance(view, ForgeryView.ForgeryView):
-			raise TypeError, "Expected a ForgeryView instance, but found %s instead" % (view, )
+			raise TypeError("Expected a ForgeryView instance, but found %s instead" % (view, ))
 		self.coordinates = coordinates
 		self.view = view
 		self.x = x
@@ -143,7 +143,7 @@ class ForgeryPoint(object):
 		elif index in (1, -1):
 			return self.y
 		else:
-			raise IndexError, index
+			raise IndexError(index)
 	
 	def __neg__(self):
 		return self * -1
@@ -187,8 +187,12 @@ class ForgeryPoint(object):
 	
 	def __div__(self, other):
 		return self.__class__(self).__idiv__(other)
-	
-	def scale(self, (sx, sy)):
+
+	def __truediv__(self, other):  # Python 3 division
+		return self.__div__(other)
+
+	def scale(self, s):
+		(sx, sy) = s
 		return self.__class__(self.coordinates, self.view, self.x * sx, self.y * sy)
 	
 	def convertTo(self, newCoordinates):
@@ -211,7 +215,7 @@ class ForgeryPoint(object):
 	
 	def changeTo(self, newCoordinates):
 		if newCoordinates not in self.possibleCoordinates:
-			raise ValueError, "%s must be one of %s" % (newCoordinates, self.possibleCoordinates)
+			raise ValueError("%s must be one of %s" % (newCoordinates, self.possibleCoordinates))
 		else:
 			index = list(self.possibleCoordinates).index(newCoordinates)
 			while self.coordinatesIndex + 1 < index:

@@ -34,14 +34,14 @@ class ForgeryPanTool(ForgeryTool.ForgeryTool):
 	toolID = ID.PAN_TOOL
 	position = (2, 0)
 	
-	@traced
+	#@traced
 	def mouseDown(self, modifiers):
 		self.setCursor(self.altCursor)
 	
 	def mouseDragged(self, modifiers):
 		self.view.pan(self.mouse1.convertTo('object') - self.mouse0.convertTo('object'))
 	
-	@traced
+	#@traced
 	def mouseUp(self, modifiers):
 		self.setCursor(self.cursor)
 

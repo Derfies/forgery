@@ -63,7 +63,7 @@ class ForgerysceBMapLoader(object):
 		self.loadPolygons(plist.get('polygons', {}))
 	
 	def loadTextures(self, data):
-		for elementID, t in data.iteritems():
+		for elementID, t in data.items():
 			self.result.addElement(ForgeryElements.ForgeryTexture(
 				elementID = elementID,
 				collectionID = t['collectionID'],
@@ -73,7 +73,7 @@ class ForgerysceBMapLoader(object):
 	
 	def loadActions(self, data):
 		if data:
-			return dict((kind, self.loadAction(action)) for kind, action in data.iteritems())
+			return dict((kind, self.loadAction(action)) for kind, action in data.items())
 		else:
 			return {}
 			actions = {}
@@ -88,7 +88,7 @@ class ForgerysceBMapLoader(object):
 			# This should never happen; the other loaders should not call this function
 			raise TypeError, "%s %s does not support events" % (parent.__class__.__name__.split('Forgery', 1)[1], parent.elementID)
 		result = {}
-		for kind, actions in data.iteritems():
+		for kind, actions in data.items():
 			if isinstance(parent, ForgeryElements.ForgeryPolygon) and kind not in ('enterPolygon', 'standInPolygon', 'floatInPolygon', 'swimInPolygon', 'leavePolygon', 'enterState', 'leaveState'):
 				raise ValueError, "Polygon %s does not support event '%s'" % (parent.elementID, kind)
 			elif isinstance(parent, ForgeryElements.ForgerySurface) and kind not in ('activateSurface', 'deactivateSurface', 'punchSurface', 'damageSurface', 'enterState', 'leaveState'):
@@ -137,7 +137,7 @@ class ForgerysceBMapLoader(object):
 			raise ValueError, "<action> tag event attributes must match one of: \"actionButton\", \"walkOnPolygon\", \"walkOffPolygon\", \"floatOverPolygon\", \"floatOffPolygon\", \"enterState\", or \"leaveState\""
 	
 	def loadSurfaces(self, data):
-		for elementID, s in data.iteritems():
+		for elementID, s in data.items():
 			self.result.addElement(ForgeryElements.ForgerySurface(
 				elementID = elementID,
 				light = s.get('light', 'light 020'),
@@ -161,7 +161,7 @@ class ForgerysceBMapLoader(object):
 				raise ValueError, "<surface> tags cannot be children of non-switch <action> tags"
 	
 	def loadVertices(self, data):
-		for elementID, v in data.iteritems():
+		for elementID, v in data.items():
 			self.result.addElement(ForgeryElements.ForgeryVertex(
 				elementID = elementID,
 				x = v['x'],
@@ -169,7 +169,7 @@ class ForgerysceBMapLoader(object):
 			))
 	
 	def loadLines(self, data):
-		for elementID, l in data.iteritems():
+		for elementID, l in data.items():
 			self.result.addElement(ForgeryElements.ForgeryLine(
 				elementID = elementID,
 				vertex0 = self.result.vertices[l['vertices'][0]],
@@ -189,7 +189,7 @@ class ForgerysceBMapLoader(object):
 			return None
 	
 	def loadLayers(self, data):
-		for elementID, l in data.iteritems():
+		for elementID, l in data.items():
 			self.result.addElement(ForgeryElements.ForgeryLayer(
 				elementID = elementID,
 				offset = l.get('offset', 0.0),

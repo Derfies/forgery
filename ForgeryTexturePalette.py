@@ -41,8 +41,8 @@ class ForgeryTexturePalette(ForgeryPalette.ForgeryPaletteDelegate):
 	
 	def computeRowsAndCols(self, numTextures):
 		ratio = 3.0 / 4.0 # rows / cols
-		cols = long(math.ceil(math.sqrt(numTextures / ratio)))
-		rows = long(math.ceil(numTextures / cols))
+		cols = int(math.ceil(math.sqrt(numTextures / ratio)))
+		rows = int(math.ceil(numTextures / cols))
 		return rows, cols
 	
 	def setupElements(self):
@@ -50,10 +50,10 @@ class ForgeryTexturePalette(ForgeryPalette.ForgeryPaletteDelegate):
 		self.elements = {}
 		self.icons = {}
 		rows, cols = self.computeRowsAndCols(len(self.textures))
-		keys = self.textures.keys()
+		keys = list(self.textures.keys())
 		keys.sort()
 		for index, key in enumerate(keys):
 			col = index % cols
-			row = long((index - col) / cols)
+			row = int((index - col) / cols)
 			self.elements[(row, col)] = key
 			self.icons[(row, col)] = self.textures[key].thumbnail if self.textures[key] else None

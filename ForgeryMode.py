@@ -77,47 +77,47 @@ class ForgeryMode(NSObject if usePyObjC else object):
 	
 	# Shared
 	
-	@traced
+	#@traced
 	def refresh(self):
 		return self.view.refresh()
 	
-	@traced
+	#@traced
 	def openUndoGroup(self, name = None):
 		return self.document.openUndoGroup(name)
 	
-	@traced
+	#@traced
 	def closeUndoGroup(self, name = None):
 		return self.document.closeUndoGroup(name)
 	
-	@traced
+	#@traced
 	def activate(self):
 		self.palette.delegate = self.paletteDelegate
 		self.palette.update()
 		self.inspector.update()
 		self.refresh()
 	
-	@traced
+	#@traced
 	def deactivate(self):
 		self.refresh()
 	
-	@traced
+	#@traced
 	def documentActivated(self):
 		self.palette.delegate = self.paletteDelegate
 		self.palette.update()
 	
-	@traced
+	#@traced
 	def documentDeactivated(self):
 		pass
 	
-	@traced
+	#@traced
 	def documentClosed(self):
 		pass
 	
-	@traced
+	#@traced
 	def texturesUpdated(self):
 		pass
 	
-	@traced
+	#@traced
 	def validateUI(self, itemID):
 		if ID.MODES_START <= itemID <= ID.MODES_END:
 			if itemID in modes:
@@ -127,7 +127,7 @@ class ForgeryMode(NSObject if usePyObjC else object):
 		else:
 			return None
 	
-	@traced
+	#@traced
 	def updateMenuItem(self, itemID, check, setText):
 		if ID.MODES_START <= itemID <= ID.MODES_END:
 			if itemID == self.modeID:
@@ -141,70 +141,70 @@ class ForgeryMode(NSObject if usePyObjC else object):
 		else:
 			return None
 	
-	@traced
+	#@traced
 	def getStatusText(self):
 		return u""
 	
-	@traced
+	#@traced
 	def cutSelection(self):
 		pass
 	
-	@traced
+	#@traced
 	def copySelection(self):
 		pass
 	
-	@traced
+	#@traced
 	def paste(self):
 		pass
 	
-	@traced
+	#@traced
 	def deleteSelection(self):
 		pass
 	
-	@traced
+	#@traced
 	def duplicateSelection(self):
 		pass
 	
-	@traced
+	#@traced
 	def selectAll(self):
 		pass
 	
-	@traced
+	#@traced
 	def selectNone(self):
 		pass
 	
-	@traced
+	#@traced
 	def mouseUp(self, modifiers):
-		print u"mouseUp at (%s, %s)" % tuple(self.mouse1)
+		print(u"mouseUp at (%s, %s)" % tuple(self.mouse1))
 	
-	@traced
+	#@traced
 	def mouseDown(self, modifiers):
-		print u"mouseDown at (%s, %s)" % tuple(self.mouse1)
+		print(u"mouseDown at (%s, %s)" % tuple(self.mouse1))
 	
 	def mouseDragged(self, modifiers):
-		print u"mouseDragged from (%s, %s) to (%s, %s)" % (tuple(self.mouse0) + tuple(self.mouse1))
+		print(u"mouseDragged from (%s, %s) to (%s, %s)" % (tuple(self.mouse0) + tuple(self.mouse1)))
 	
-	@traced
+	#@traced
 	def optionDown(self):
 		pass
 	
-	@traced
+	#@traced
 	def optionUp(self):
 		pass
 	
-	@traced
+	#@traced
 	def commandDown(self):
 		pass
 	
-	@traced
+	#@traced
 	def commandUp(self):
 		pass
 	
-	@traced
+	#@traced
 	def shiftDown(self):
 		pass
 	
-	@traced
+	#@traced
 	def shiftUp(self):
 		pass
 	
@@ -212,7 +212,7 @@ class ForgeryMode(NSObject if usePyObjC else object):
 	
 	if usePyObjC:
 		
-		@traced
+		#@traced
 		def init(self):
 			self = super(ForgeryMode, self).init()
 			if self and not self.paletteDelegate:
